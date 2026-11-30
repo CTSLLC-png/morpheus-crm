@@ -58,7 +58,8 @@ export async function saveIntake(uid, d) {
 }
 
 /**
- * Opens Stripe Checkout for the $20 lifetime purchase.
+ * Opens Stripe Checkout for the lifetime purchase ($20, or a sale price set
+ * server-side in create-checkout, e.g. $5 for Cyber Monday).
  * Resolves 'already_purchased' when the account already has access.
  */
 export async function startCheckout() {
