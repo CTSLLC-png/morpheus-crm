@@ -6,6 +6,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { MIN_LENGTH, PASSWORD_HINT, passwordProblem } from '../lib/passwordPolicy.js'
 import { createParticipant, enrollParticipant, getCohortOverview } from '../lib/db.js'
 import { useAuth } from '../hooks/useAuth.jsx'
 
@@ -80,6 +81,8 @@ export default function ParticipantIntake({ cohorts = [], staffProfiles = [] }) 
   }
 
   async function handleSubmit() {
+    const problem = passwordProblem(form.temp_password)
+    if (problem) { setError(problem); return }
     setSaving(true)
     setError(null)
     try {
@@ -189,8 +192,8 @@ export default function ParticipantIntake({ cohorts = [], staffProfiles = [] }) 
               <label style={s.label} htmlFor="participantintake-temporary-password">Temporary password <span style={s.req}>*</span></label>
               <input id="participantintake-temporary-password" style={s.input} type="password" value={form.temp_password}
                 onChange={e => set('temp_password', e.target.value)}
-                placeholder="Min 8 characters" />
-              <div style={s.hint}>Participant should change this on first login.</div>
+                placeholder={`Min ${MIN_LENGTH} characters`} />
+              <div style={s.hint}>{PASSWORD_HINT} Participant should change this on first login.</div>
             </div>
           </div>
         )}

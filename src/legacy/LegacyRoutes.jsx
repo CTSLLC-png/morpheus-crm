@@ -10,6 +10,7 @@ import { Routes, Route, Navigate, useNavigate, useSearchParams } from 'react-rou
 import './legacy.css'
 import { mountLegacy } from './ui.js'
 import { priceText } from './sale.js'
+import { MIN_LENGTH, PASSWORD_HINT, passwordProblem, friendlyAuthError } from '../lib/passwordPolicy.js'
 import {
   supabase, hasAccess, loadContent, loadIntake, saveIntake, startCheckout,
   signUp, signInWithPassword, sendReset, captureAttribution, recordAttribution,
@@ -83,6 +84,8 @@ function SignIn({ base }) {
     try {
       const appUrl = `${window.location.origin}${base}/app${next === 'unlock' ? '?unlock=1' : ''}`
       if (mode === 'signup') {
+        const problem = passwordProblem(password)
+        if (problem) { setErr(problem); return }
         const data = await signUp(email.trim(), password, appUrl)
         if (!data.session) setMsg(`We sent a confirmation link to ${email.trim()}. Open it to finish creating your account.`)
       } else if (mode === 'signin') {
@@ -92,7 +95,7 @@ function SignIn({ base }) {
         setMsg('If that email has an account, a reset link is on its way.')
       }
     } catch (e2) {
-      setErr(e2.message || 'Something went wrong. Please try again.')
+      setErr(friendlyAuthError(e2, password) || 'Something went wrong. Please try again.')
     } finally { setBusy(false) }
   }
 
@@ -112,10 +115,10 @@ function SignIn({ base }) {
         {mode !== 'reset' && (
           <div className="field">
             <label htmlFor="lp-password">Password</label>
-            <input id="lp-password" type="password" required minLength={8}
+            <input id="lp-password" type="password" required minLength={mode === 'signup' ? MIN_LENGTH : undefined}
               autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
               value={password} onChange={(e) => setPassword(e.target.value)} />
-            {mode === 'signup' && <span className="help">At least 8 characters.</span>}
+            {mode === 'signup' && <span className="help">{PASSWORD_HINT}</span>}
           </div>
         )}
         {err && <p role="alert" style={{ color: 'var(--crit)' }}>{err}</p>}

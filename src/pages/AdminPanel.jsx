@@ -5,6 +5,7 @@
 
 import { useState, useEffect } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { MIN_LENGTH, PASSWORD_HINT, passwordProblem } from '../lib/passwordPolicy.js'
 import { SITE_HOST } from '../lib/site.js'
 import { RadioCard } from '../components/a11y.jsx'
 
@@ -81,6 +82,8 @@ export default function AdminPanel() {
     setCreating(true)
     setError(null)
     setSuccess(null)
+    const problem = passwordProblem(form.password)
+    if (problem) { setError(problem); setCreating(false); return }
 
     try {
       // Call the Supabase Edge Function to create user
@@ -199,10 +202,10 @@ export default function AdminPanel() {
               </div>
               <div style={s.fg}>
                 <label style={s.label} htmlFor="adminpanel-temporary-password">Temporary password <span style={s.req}>*</span></label>
-                <input id="adminpanel-temporary-password" style={s.input} type="password" required minLength={8}
+                <input id="adminpanel-temporary-password" style={s.input} type="password" required minLength={MIN_LENGTH} title={PASSWORD_HINT}
                   value={form.password}
                   onChange={e => set('password', e.target.value)}
-                  placeholder="Min 8 characters" />
+                  placeholder={`Min ${MIN_LENGTH} characters`} />
               </div>
             </div>
 
