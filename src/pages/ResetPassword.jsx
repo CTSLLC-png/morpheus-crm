@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { updatePassword } from '../lib/supabase.js'
+import { MIN_LENGTH, PASSWORD_HINT, passwordProblem, friendlyAuthError } from '../lib/passwordPolicy.js'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -14,13 +15,14 @@ export default function ResetPassword() {
   async function handleSubmit(e) {
     e.preventDefault()
     if (password !== confirm) { setError('Passwords do not match.'); return }
-    if (password.length < 8)  { setError('Password must be at least 8 characters.'); return }
+    const problem = passwordProblem(password)
+    if (problem) { setError(problem); return }
     setLoading(true); setError(null)
     try {
       await updatePassword(password)
       setDone(true)
       setTimeout(() => navigate('/'), 2000)
-    } catch (err) { setError(err.message) }
+    } catch (err) { setError(friendlyAuthError(err, password)) }
     finally { setLoading(false) }
   }
 
@@ -50,8 +52,8 @@ export default function ResetPassword() {
         ) : (
           <form onSubmit={handleSubmit} style={s.form}>
             <label style={s.label} htmlFor="resetpassword-new-password">New password</label>
-            <input id="resetpassword-new-password" style={s.input} type="password" required minLength={8}
-              value={password} onChange={e => setPassword(e.target.value)} placeholder="Min 8 characters" />
+            <input id="resetpassword-new-password" style={s.input} type="password" required minLength={MIN_LENGTH}
+              value={password} onChange={e => setPassword(e.target.value)} placeholder={`Min ${MIN_LENGTH} characters`} title={PASSWORD_HINT} />
             <label style={s.label} htmlFor="resetpassword-confirm-password">Confirm password</label>
             <input id="resetpassword-confirm-password" style={s.input} type="password" required
               value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Repeat password" />
