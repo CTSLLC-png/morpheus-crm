@@ -9,6 +9,7 @@ import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import { Routes, Route, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import './legacy.css'
 import { mountLegacy } from './ui.js'
+import { priceText } from './sale.js'
 import {
   supabase, hasAccess, loadContent, loadIntake, saveIntake, startCheckout,
   signUp, signInWithPassword, sendReset, captureAttribution, recordAttribution,
@@ -101,7 +102,7 @@ function SignIn({ base }) {
       <div className="pagehead">
         <div className="eyebrow">Legacy Path</div>
         <h1>{title}</h1>
-        {mode === 'signup' && <p>Take the family screener free. Unlock every guide for a one-time $20 whenever you&apos;re ready.</p>}
+        {mode === 'signup' && <p>Take the family screener free. Unlock every guide for a one-time {priceText()} whenever you&apos;re ready.</p>}
       </div>
       <form className="card" onSubmit={submit} style={{ gap: 14 }}>
         <div className="field">

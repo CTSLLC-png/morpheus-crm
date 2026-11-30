@@ -7,6 +7,8 @@
 // The rules engine is deterministic and education-only: each item states
 // which answer triggered it.
 
+import { priceHtml } from "./sale.js";
+
 const BANDS = [
   { id:"cradle", label:"The Cradle Years", ages:[0,4] },
   { id:"child", label:"The Learning Years", ages:[5,12] },
@@ -342,7 +344,7 @@ function viewPlan(){
   ${group(3,"When you're ready","Growth and legacy moves")}
   ${HAS ? "" : `<div class="unlock"><div><div class="eyebrow" style="color:inherit;opacity:.8">Lifetime access</div><h2 style="margin-top:4px">Your whole family, every life stage, one price</h2>
     <ul><li>Screener and plan for every household member, updated whenever life changes</li><li>Full library: 31 savings and investment options, 15 insurance types, 10 trusts</li><li>Funeral and burial guides for 11 faith traditions, including family plot planning</li><li>Free Ask AI help on any topic</li></ul></div>
-    <div><div class="price">$20<small>one time, plus sales tax where applicable</small></div><button class="btn accent" style="margin-top:12px" data-unlock="1">Unlock Legacy Path</button><div style="font-size:.78rem;opacity:.85;margin-top:8px">30-day refund policy</div></div></div>`}`;
+    <div><div class="price">${priceHtml()}</div><button class="btn accent" style="margin-top:12px" data-unlock="1">Unlock Legacy Path</button><div style="font-size:.78rem;opacity:.85;margin-top:8px">30-day refund policy</div></div></div>`}`;
 }
 
 function viewScreener(){
@@ -505,7 +507,7 @@ function viewLocked(r){
   const pending = opts.hasAccess && !C;
   return `<div class="pagehead"><div class="eyebrow">${pending ? "Almost ready" : "Included with Legacy Path"}</div><h1>${esc(name)}</h1>
   <p>${pending ? "Your purchase is active. The guides are being published. Check back shortly." : "Unlock every life stage, the full options library, trusts and estate guides, insurance and financing strategies, and burial planning for your family's faith tradition."}</p></div>
-  ${pending ? "" : `<div class="unlock"><div><div class="eyebrow" style="color:inherit;opacity:.8">Lifetime access</div><h2 style="margin-top:4px">One price for your whole family</h2><ul><li>8 life stages from the cradle years to the legacy years</li><li>31 savings and investment options with 2026 rules</li><li>10 trusts, 15 insurance types and 6 ways families use policies to reach financing</li><li>Funeral and burial guides for 11 faith traditions, including family plots</li></ul></div><div><div class="price">$20<small>one time, plus sales tax where applicable</small></div><button class="btn accent" style="margin-top:12px" data-unlock="1">Unlock Legacy Path</button><div style="font-size:.78rem;opacity:.85;margin-top:8px">30-day refund policy</div></div></div>`}`;
+  ${pending ? "" : `<div class="unlock"><div><div class="eyebrow" style="color:inherit;opacity:.8">Lifetime access</div><h2 style="margin-top:4px">One price for your whole family</h2><ul><li>8 life stages from the cradle years to the legacy years</li><li>31 savings and investment options with 2026 rules</li><li>10 trusts, 15 insurance types and 6 ways families use policies to reach financing</li><li>Funeral and burial guides for 11 faith traditions, including family plots</li></ul></div><div><div class="price">${priceHtml()}</div><button class="btn accent" style="margin-top:12px" data-unlock="1">Unlock Legacy Path</button><div style="font-size:.78rem;opacity:.85;margin-top:8px">30-day refund policy</div></div></div>`}`;
 }
 
 /* ---------- router ---------- */
