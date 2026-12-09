@@ -8,12 +8,20 @@
 //   401 ->   missing/invalid JWT
 //   409 ->   { error: "already_purchased" } (the user already has lifetime access)
 //
-// Creates a Stripe Checkout Session (mode=payment) for the $20 lifetime-access
-// price. The DB is NOT written here; stripe-webhook is the only writer of
-// lp_purchases, so access is granted only on a verified Stripe event.
+// Creates a Stripe Checkout Session (mode=payment) for the lifetime-access
+// price, LIST_PRICE_CENTS below ($5 since Dec 9, 2026). The DB is NOT written
+// here; stripe-webhook is the only writer of lp_purchases, so access is granted
+// only on a verified Stripe event.
+//
+// PRICE: STRIPE_PRICE_ID identifies the Legacy Path product (and its Managed
+// Payments tax code). If that price's amount equals LIST_PRICE_CENTS it is used
+// as is; otherwise the session charges LIST_PRICE_CENTS on the same product
+// with inline price_data. So the price is set here, in code, and a $5 Stripe
+// price can be swapped in later (set STRIPE_PRICE_ID and EXPECTED_PRICE_CENTS
+// to 500) without another code change.
 //
 // SALES: a sale in SALES below whose window contains the current server time
-// replaces the $20 price with the sale amount (same Stripe product, so the
+// replaces the list price with the sale amount (same Stripe product, so the
 // Managed Payments tax code still applies). The window is checked on the
 // server, so a sale turns itself off when it ends even if the site still shows
 // the banner. Sessions are tagged metadata.promo = <code> for reporting.
@@ -21,7 +29,8 @@
 // Required env (supabase secrets set ...):
 //   STRIPE_SECRET_KEY        restricted key rk_test_... / rk_live_... (Checkout Sessions write;
 //                            Prices, Payment Intents, Charges read)
-//   STRIPE_PRICE_ID          price_... ($20.00 USD, one-time)
+//   STRIPE_PRICE_ID          price_... (one-time USD price on the Legacy Path product;
+//                            currently the original $20.00 price, used to find the product)
 //   CHECKOUT_SUCCESS_URL     e.g. https://legacy.morpheuscr.com/purchase/success
 //   CHECKOUT_CANCEL_URL      e.g. https://legacy.morpheuscr.com/purchase/cancel
 //   ALLOWED_ORIGINS          comma-separated, e.g. https://legacy.morpheuscr.com
@@ -34,7 +43,8 @@
 //                            product needs an eligible tax code (we use
 //                            txcd_10103000, SaaS - personal use; confirm with a CPA).
 //   ALLOW_PROMOTION_CODES    "true" to show the promo-code box (beta comps)
-//   EXPECTED_PRICE_CENTS     defaults to 2000; guards against a mis-set price id
+//   EXPECTED_PRICE_CENTS     amount of STRIPE_PRICE_ID; defaults to 2000; guards against a
+//                            mis-set price id. It is NOT the amount charged.
 //   SALES_DISABLED           "true" to switch every sale off immediately
 // Provided automatically by Supabase:
 //   SUPABASE_URL, SUPABASE_ANON_KEY
@@ -56,16 +66,12 @@ interface Sale {
   endsAt: string;      // ISO instant, exclusive
 }
 
-const SALES: Sale[] = [
-  {
-    code: "CyberMonday",
-    label: "Cyber Monday",
-    amountCents: 500,
-    // Monday, Nov 30, 2026, 12:00 AM to 11:59:59 PM Eastern (UTC-5)
-    startsAt: "2026-11-30T05:00:00Z",
-    endsAt: "2026-12-01T05:00:00Z",
-  },
-];
+// The everyday lifetime-access price, in cents. Keep in step with
+// LIST_PRICE_CENTS in src/legacy/sale.js and public/legacy/sale.js.
+const LIST_PRICE_CENTS = 500;
+
+// No sale is scheduled. (Cyber Monday, Nov 30, 2026, ran at $5 and has ended.)
+const SALES: Sale[] = [];
 
 const SALES_DISABLED = Deno.env.get("SALES_DISABLED") === "true";
 
@@ -189,19 +195,23 @@ Deno.serve(async (req: Request): Promise<Response> => {
     const productId = await assertPriceIsExpected();
     const sale = activeSale();
 
+    const amountCents = sale?.amountCents ?? LIST_PRICE_CENTS;
+
     const metadata: Stripe.MetadataParam = {
       app: APP_TAG,
       org_id: ORG_ID,
       user_id: user.id,
-      ...(sale ? { promo: sale.code, list_price_cents: String(EXPECTED_PRICE_CENTS) } : {}),
+      list_price_cents: String(LIST_PRICE_CENTS),
+      ...(sale ? { promo: sale.code } : {}),
     };
 
-    const lineItem: Stripe.Checkout.SessionCreateParams.LineItem = sale
-      ? {
-        price_data: { currency: "usd", product: productId, unit_amount: sale.amountCents },
-        quantity: 1,
-      }
-      : { price: STRIPE_PRICE_ID, quantity: 1 };
+    const lineItem: Stripe.Checkout.SessionCreateParams.LineItem =
+      amountCents === EXPECTED_PRICE_CENTS
+        ? { price: STRIPE_PRICE_ID, quantity: 1 }
+        : {
+          price_data: { currency: "usd", product: productId, unit_amount: amountCents },
+          quantity: 1,
+        };
 
     const session = await stripe.checkout.sessions.create(
       {
@@ -220,7 +230,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
               submit: {
                 message: `${sale.label} sale (${sale.code}): lifetime access for ${
                   dollars(sale.amountCents)
-                } instead of ${dollars(EXPECTED_PRICE_CENTS)}. Today only.`,
+                } instead of ${dollars(LIST_PRICE_CENTS)}. Today only.`,
               },
             },
           }
@@ -243,7 +253,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
         url: session.url,
         sessionId: session.id,
         promo: sale?.code ?? null,
-        amountCents: sale?.amountCents ?? EXPECTED_PRICE_CENTS,
+        amountCents,
       },
       200,
       origin,

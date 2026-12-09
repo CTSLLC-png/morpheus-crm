@@ -15,7 +15,7 @@ export const PRODUCT_FACTS = [
   'Trusts and estate: wills, powers of attorney, beneficiary designations and 10 kinds of family trusts explained with examples.',
   'Insurance and financing: 15 insurance types, plus six ways families use life insurance to reach financing, with the risks spelled out.',
   'Burial and legacy: funeral traditions for 11 faith and cultural traditions, family cemetery plots, costs, veterans\' benefits and rights under the FTC Funeral Rule.',
-  'Price: $20 one time, plus sales tax where applicable. Lifetime access for the whole household. No subscription.',
+  'Price: $5 one time, plus sales tax where applicable. Lifetime access for the whole household. No subscription.',
   'Free account needs only an email and password. Never asks for Social Security numbers, account numbers or bank logins.',
   'Runs in any web browser on phone, tablet or computer. Nothing to download.',
   'Checkout by Stripe. 30-day full refund policy.',
@@ -52,7 +52,7 @@ export const CHANNELS = [
 
 export const ANGLES = [
   'Start free: take the five-minute family screener',
-  'One price, no subscription: $20 for the whole household, for life',
+  'One price, no subscription: $5 for the whole household, for life',
   'Cradle to grave: every age has a money to-do list',
   'The talk nobody had with you: what your parents never explained',
   'Funeral planning your family can afford, in your tradition',
@@ -79,8 +79,8 @@ const RULES = [
   // "talk to a licensed professional" is the required disclaimer, not a claim.
   { re: /\b(certified financial|fiduciary)\b|\blicensed\b(?!\s+(professional|attorney|agent|adviser|advisor))/i, msg: 'Could imply CTS holds a license it does not.' },
   { re: /\b(avoid|skip) (taxes|probate) (completely|entirely)\b/i, msg: 'Overstates what a trust or plan does.' },
-  { re: /\bfree\b(?![^.]*(screener|account|help|workshop|session|class|ask ai))/i, msg: '"Free" must refer to the screener, account, workshop or Ask AI — the guides cost $20.' },
-  { re: /\$\s?(?!20\b)\d+/,                                   msg: 'Mentions a price other than $20. Check it.' },
+  { re: /\bfree\b(?![^.]*(screener|account|help|workshop|session|class|ask ai))/i, msg: '"Free" must refer to the screener, account, workshop or Ask AI — the guides cost $5.' },
+  { re: /\$\s?(?!5\b)\d+/,                                    msg: 'Mentions a price other than $5. Check it.' },
   { re: /\b(limited time|only \d+ left|expires tonight)\b/i, msg: 'False-urgency language.' },
   { re: /\b(social security number|ssn|bank login)\b(?![^.]*\b(never|no)\b)/i, msg: 'Mentions sensitive data without saying we never collect it.' },
 ]
@@ -174,10 +174,10 @@ ${PRODUCT_FACTS.map(f => '- ' + f).join('\n')}
 Rules:
 - Legacy Path is EDUCATION. Never tell the reader what to buy, invest in or sign. Never promise returns, savings, tax results or probate outcomes.
 - Never imply CTS is a financial adviser, broker, insurance producer, attorney or fiduciary.
-- "Free" refers only to the account, screener, Ask AI help or a workshop. The guides cost $20 once.
+- "Free" refers only to the account, screener, Ask AI help or a workshop. The guides cost $5 once.
 - No false urgency, no fear tactics about death or poverty, no shaming. Warm, plain language at an 8th-grade reading level; respectful of every faith and culture.
 - Long-form copy (email, posts, articles, scripts, partner emails) ends with: "${DISCLAIMER}"
-- Emails end with an unsubscribe line and "Certified Training Standards LLC · 418 Broadway Ste 8N, Albany, NY 12205".
+- Emails end with an unsubscribe line and "Certified Training Standards LLC · 418 Broadway Ste 8N, Albany, NY 12207".
 - Use the exact link you are given. Do not shorten or alter it.
 - Output plain text only, no markdown code fences.`
 }

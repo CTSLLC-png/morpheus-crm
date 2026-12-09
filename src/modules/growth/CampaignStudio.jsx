@@ -426,7 +426,7 @@ function LinkBuilder() {
         <Field label="Page"><select style={f.input} value={v.path} onChange={set('path')}>
           <option value="">Landing page</option>
           <option value="signin">Free account / screener</option>
-          <option value="signin?next=unlock">Straight to $20 unlock</option>
+          <option value="signin?next=unlock">Straight to $5 unlock</option>
         </select></Field>
       </div>
       <code style={{ fontSize:'13px', wordBreak:'break-all', background:'#F7F9FC', padding:'10px', borderRadius:'8px' }}>{link}</code>

@@ -34,7 +34,7 @@ Copy `scripts/legacy-path-explainer.json` and edit it. Each scene has a `kind` a
 | `family` | `eyebrow`, `headline` | Opening hook |
 | `screener` | `eyebrow`, `headline`, `chips[]`, `note` | Showing the free screener |
 | `plan` | `eyebrow`, `columns[{label, items[]}]` | Do first / Work on next / When you're ready |
-| `guides` | `eyebrow`, `tiles[]`, `price` | What $20 unlocks |
+| `guides` | `eyebrow`, `tiles[]`, `price` | What $5 unlocks |
 | `endcard` | `headline`, `tagline`, `cta` | Close; always shows the script's `disclaimer` |
 
 - **Voice:** set `"voice"` to `en-us-lessac-medium` (female) or `en-us-ryan-medium` (male). `"lengthScale"` above 1 slows the delivery.

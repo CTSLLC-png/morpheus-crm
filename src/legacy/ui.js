@@ -566,7 +566,7 @@ function shellHtml(opts){
   <main id="view" tabindex="-1"></main>
   <footer class="foot">
     <div><strong>Education only.</strong> Legacy Path teaches general financial concepts. It is not investment, insurance, tax or legal advice, and Certified Training Standards LLC is not a registered investment adviser, broker-dealer or licensed insurance producer. The "options to explore" come from simple rules applied to your answers. They show topics people in similar situations commonly learn about, not recommendations to buy anything. Laws and limits change and vary by state; confirm with a licensed professional before acting.</div>
-    <div>© 2026 Certified Training Standards LLC · 418 Broadway Ste 8N, Albany, NY 12205 · tyrone.pettway@ctsllc.group · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a></div>
+    <div>© 2026 Certified Training Standards LLC · 418 Broadway Ste 8N, Albany, NY 12207 · tyrone.pettway@ctsllc.group · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a></div>
   </footer>
 </div>
 <div class="scrim" id="scrim" hidden></div>

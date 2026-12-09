@@ -1,6 +1,6 @@
 # Legacy Path — Launch Campaign Playbook
 
-**Product:** Legacy Path, $20 one-time lifetime access · https://legacy.morpheuscr.com/
+**Product:** Legacy Path, $5 one-time lifetime access (was $20 until Dec 9, 2026) · https://legacy.morpheuscr.com/
 **Owner:** Certified Training Standards LLC
 **Run it from:** Nguzo → **Campaign Studio** (`/campaigns`, module `growth.campaigns`)
 
@@ -15,7 +15,7 @@ This playbook is the strategy. Campaign Studio does the day-to-day work: it writ
  ────────────────────        ────────────           ─────────             ───────────
  7 dated AI drafts   ──▶  super_admin approves ──▶  post / send    ──▶  UTM link → free account
  per week, each with       (DB trigger enforces;     (copy button,        → lp_attribution
- its own tracked link      automation cannot         scheduler, or        → $20 purchase
+ its own tracked link      automation cannot         scheduler, or        → $5 purchase 
  + compliance flags        approve its own work)     partner)             → Funnel tab
         ▲                                                                       │
         └──────────── next week's angles lean on what converted ◀──────────────┘
@@ -27,11 +27,11 @@ This playbook is the strategy. Campaign Studio does the day-to-day work: it writ
 ## 2. Positioning
 
 > **A plan for your family's money, from the cradle to the legacy years.**
-> Take the free five-minute screener. Unlock every guide for your whole household for $20, once.
+> Take the free five-minute screener. Unlock every guide for your whole household for $5, once.
 
 Why people buy (use these, in this order):
 1. **It starts free.** The screener gives a real plan before any payment. Lead with it.
-2. **$20 once, no subscription.** That's less than one hour with most professionals. Say "one time" every time.
+2. **$5 once, no subscription.** Less than a fast-food lunch, and less than one minute with most professionals. Say "one time" every time.
 3. **Cradle to grave in one place.** Covers a baby's first account through funeral planning.
 4. **Privacy.** It never asks for an SSN, account numbers or bank logins. This matters most to the audiences below.
 5. **Respect for tradition.** Funeral guidance covers 11 faith and cultural traditions.
@@ -53,10 +53,10 @@ Why people buy (use these, in this order):
 |---|---|---|---|
 | 1–2 | **Seed** | 100 free accounts | Offer it to CTS staff, trainers and cohort alumni. Post organically on CTS pages. Ask 5 early users for permission to quote real feedback. Never invent a testimonial. |
 | 3–6 | **Partners** | 10 partner orgs | Use the partner outreach template (below) with churches, credit unions, funeral homes and employer HR teams. Each partner gets its own `utm_source` and a QR flyer. Offer a free 45-minute "Family Money Map" workshop. |
-| 5–10 | **Paid test** | Find the CAC that works | $10–20/day on Meta and $10/day on Google Search. Three creative variants per audience. Kill anything above $15 per purchase after 50 clicks. |
+| 5–10 | **Paid test** | Find the CAC that works | $10–20/day on Meta and $10/day on Google Search. Three creative variants per audience. Kill anything above $4 per purchase after 50 clicks (at $5, paid ads only pay off when a purchase costs less than about $4 to win). |
 | 7–12 | **Scale + content** | Compounding organic traffic | Two SEO articles a week from Autopilot. Double spend on the best audience/channel pair shown in the Funnel tab. |
 
-**Targets for day 90:** 1,500 free accounts, a 12% free-to-paid rate, 180 purchases, blended CAC under $12, refund rate under 5%.
+**Targets for day 90:** 1,500 free accounts, a 12% free-to-paid rate, 180 purchases, blended CAC under $3, refund rate under 5%.
 
 ## 5. Seasonal calendar
 
@@ -74,7 +74,7 @@ Replace `{LINK}` with a tracked link from **Campaign Studio → Link builder**.
 >
 > Legacy Path walks you through funeral traditions for 11 faiths and cultures, what burial plots really cost, veterans' benefits, and your rights under the FTC Funeral Rule. It also covers wills, trusts and insurance, so the whole plan is in one place.
 >
-> Start with the free five-minute family screener. If you want every guide, it's $20 once for your whole household.
+> Start with the free five-minute family screener. If you want every guide, it's $5 once for your whole household.
 >
 > Has your family talked about this yet? 👇
 > {LINK}
@@ -86,7 +86,7 @@ Replace `{LINK}` with a tracked link from **Campaign Studio → Link builder**.
 >
 > Legacy Path is the money talk your family never had, in plain language, for every age from a baby's first account to retirement. Take the free 5-minute screener and see what to focus on first.
 >
-> $20 once unlocks everything. No subscription. No bank logins. Ever.
+> $5 once unlocks everything. No subscription. No bank logins. Ever.
 >
 > Link in bio.
 > *Education only — not financial advice.*
@@ -108,17 +108,17 @@ CAPTION: Education only — not financial advice.
 ```
 
 ### 6.4 Google Search ad (responsive)
-Headlines (≤30): `Family Money Plan by Age` (24) · `Free 5-Minute Family Screener` (29) · `$20 Once. Lifetime Access.` (26) · `Wills, Trusts & Insurance 101` (29) · `No Subscription, No Bank Login` (30) · `Cradle-to-Grave Money Guide` (27) · `529 Plans Explained Simply` (26)
+Headlines (≤30): `Family Money Plan by Age` (24) · `Free 5-Minute Family Screener` (29) · `$5 Once. Lifetime Access.` (25) · `Wills, Trusts & Insurance 101` (29) · `No Subscription, No Bank Login` (30) · `Cradle-to-Grave Money Guide` (27) · `529 Plans Explained Simply` (26)
 Descriptions (≤90):
 - `Learn what to focus on at every age, from a baby's first account to estate planning.` (84)
-- `Take the free screener, then unlock every guide for your household for $20 one time.` (84)
+- `Take the free screener, then unlock every guide for your household for $5 one time.` (83)
 - `Plain-language education on trusts, insurance and funeral planning. Not advice.` (79)
 Keywords: `how to start generational wealth`, `family financial plan`, `what is a living trust`, `funeral planning checklist`, `529 vs custodial roth`, `trump account for kids`.
 
 ### 6.5 Meta ad: sandwich generation
 - **Primary text (≤125):** Raising kids and helping your parents? One plain-language plan for the whole family, from the first account to the will.
 - **Headline (≤40):** Free family money screener
-- **Description (≤30):** $20 once. No subscription.
+- **Description (≤30):** $5 once. No subscription.
 
 ### 6.6 Email: nurture for free accounts that haven't bought (5-part)
 
@@ -128,11 +128,11 @@ Keywords: `how to start generational wealth`, `family financial plan`, `what is 
 | 2 | The one form most families forget | Beneficiary designations can matter more than a will. The guide explains why. |
 | 5 | What a trust actually is (and isn't) | 10 kinds, explained with examples. Not just for the rich. |
 | 9 | A conversation worth having this Sunday | Funeral wishes by tradition, plus the FTC Funeral Rule rights every family has. |
-| 14 | Everything for $20, once | Recap of what unlocks. 30-day refund. Last email in the series. |
+| 14 | Everything for $5, once | Recap of what unlocks. 30-day refund. Last email in the series. |
 
 Every email ends with:
 > *Education only — not investment, insurance, tax or legal advice. Talk to a licensed professional before acting.*
-> Certified Training Standards LLC · 418 Broadway Ste 8N, Albany, NY 12205 · [Unsubscribe]
+> Certified Training Standards LLC · 418 Broadway Ste 8N, Albany, NY 12207 · [Unsubscribe]
 
 > ⚠️ **Sending needs an email service.** Nguzo doesn't send marketing email yet. Before sending, connect an ESP (Resend, Postmark, Mailchimp) with a consent checkbox at signup. Supabase auth emails must not be used for marketing.
 
@@ -152,7 +152,7 @@ Every email ends with:
 > {SENDER} · Certified Training Standards LLC · (518) 288-6193
 
 ### 6.8 Explainer video (60 s): voiceover
-> "Most families don't have a money plan. Not because they don't care, but because nobody ever showed them one. *(beat)* Legacy Path is a plan for your family's money at every age. Start with a free five-minute screener. Ranges are fine, and it never asks for bank logins. You'll see what to do first, what to work on next, and what can wait. Then, for twenty dollars, once, your whole household gets every guide: savings and credit, retirement, a home, insurance, wills and trusts, and a funeral your family can afford, in your tradition. *(beat)* Legacy Path. From the cradle to the legacy years."
+> "Most families don't have a money plan. Not because they don't care, but because nobody ever showed them one. *(beat)* Legacy Path is a plan for your family's money at every age. Start with a free five-minute screener. Ranges are fine, and it never asks for bank logins. You'll see what to do first, what to work on next, and what can wait. Then, for five dollars, once, your whole household gets every guide: savings and credit, retirement, a home, insurance, wills and trusts, and a funeral your family can afford, in your tradition. *(beat)* Legacy Path. From the cradle to the legacy years."
 > **End card:** Free screener at legacy.morpheuscr.com · *Education only — not financial, legal or tax advice.*
 
 ---
@@ -163,7 +163,7 @@ Enforced in three places: the AI system prompt, the automatic `complianceCheck()
 
 - **Education, not advice.** Never "you should buy/open/invest". Never imply CTS is an adviser, broker, insurance producer, attorney or fiduciary.
 - **No outcome promises.** Never "guaranteed", "avoid probate completely", "risk-free" or "get rich".
-- **"Free" means only** the account, screener, Ask AI or a workshop. The guides cost $20.
+- **"Free" means only** the account, screener, Ask AI or a workshop. The guides cost $5.
 - **No invented proof.** No fabricated testimonials, reviews, statistics or press mentions (FTC Endorsement Guides).
 - **Email:** CAN-SPAM footer, physical address and a working unsubscribe. **SMS:** prior express written consent and "Reply STOP" (TCPA).
 - **Ads:** Meta *Financial products and services* special category may apply. Don't target by age or ZIP in ways the category forbids. Google's financial-services verification may apply for some keywords.

@@ -1,19 +1,13 @@
-// Legacy Path — limited-time sale display for the static landing page.
+// Legacy Path — list price ($5) and limited-time sale display for the static landing page.
 // Display only: the price charged is set server-side in
 // supabase/functions/create-checkout. Keep LP_SALES in step with that function
 // and with src/legacy/sale.js. Outside a sale window this script does nothing,
-// so the page shows the regular $20 price.
+// so the page shows the regular price written into the HTML. Keep LIST_PRICE_CENTS
+// in step with create-checkout and src/legacy/sale.js.
 (function () {
-  var LP_SALES = [
-    {
-      code: 'CyberMonday',
-      label: 'Cyber Monday',
-      amountCents: 500,
-      // Monday, Nov 30, 2026, 12:00 AM to 11:59:59 PM Eastern (UTC-5)
-      startsAt: '2026-11-30T05:00:00Z',
-      endsAt: '2026-12-01T05:00:00Z',
-    },
-  ]
+  var LIST_PRICE_CENTS = 500
+  // No sale is scheduled. (Cyber Monday, Nov 30, 2026, has ended.)
+  var LP_SALES = []
   var now = Date.now()
   var sale = null
   for (var i = 0; i < LP_SALES.length; i++) {
@@ -21,12 +15,14 @@
     if (now >= Date.parse(s.startsAt) && now < Date.parse(s.endsAt)) { sale = s; break }
   }
   if (!sale) return
-  var amt = '$' + (sale.amountCents / 100).toFixed(sale.amountCents % 100 ? 2 : 0)
+  var fmt = function (c) { return '$' + (c / 100).toFixed(c % 100 ? 2 : 0) }
+  var amt = fmt(sale.amountCents)
+  var list = fmt(LIST_PRICE_CENTS)
 
   var banner = document.createElement('div')
   banner.setAttribute('role', 'note')
   banner.style.cssText = 'background:#111;color:#fff;text-align:center;padding:10px 16px;font-weight:600;font-size:.95rem'
-  banner.innerHTML = sale.label + ' sale: lifetime access for <strong>' + amt + '</strong> <s style="opacity:.7">$20</s>, today only. ' +
+  banner.innerHTML = sale.label + ' sale: lifetime access for <strong>' + amt + '</strong> <s style="opacity:.7">' + list + '</s>, today only. ' +
     '<a href="signin?next=unlock" style="color:#fff;text-decoration:underline">Get it now</a>'
   document.body.insertBefore(banner, document.body.firstChild)
 
@@ -35,7 +31,7 @@
 
   var price = document.querySelector('[data-lp-price]')
   if (price) {
-    price.innerHTML = amt + ' <s style="font-size:.5em;color:var(--muted)">$20</s>' +
+    price.innerHTML = amt + ' <s style="font-size:.5em;color:var(--muted)">' + list + '</s>' +
       '<small>' + sale.label + ' price, today only. One time, plus sales tax where applicable</small>'
   }
 })()
