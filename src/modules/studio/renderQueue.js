@@ -10,7 +10,7 @@ export const SCRIPT_NAME = /^[a-z0-9][a-z0-9-]{0,79}$/
  * listed here can still be queued; the worker fails the job if it is missing.
  * Keep in step with that folder.
  */
-export const KNOWN_SCRIPTS = ['legacy-path-explainer']
+export const KNOWN_SCRIPTS = ['legacy-path-explainer', 'legacy-path-five-for-good']
 
 export const RENDER_STATUSES = ['queued', 'running', 'done', 'failed', 'cancelled']
 

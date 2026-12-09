@@ -1,0 +1,53 @@
+{
+  "title": "Legacy Path — $5. For good.",
+  "campaignAsset": "Video: $5. For good. (45s)",
+  "studioProjectId": "84a58756-7c76-45e0-b4fc-fb4533fc58af",
+  "voice": "en-us-lessac-medium",
+  "lengthScale": 1.06,
+  "fps": 30,
+  "outputs": [
+    { "name": "16x9", "width": 1920, "height": 1080 },
+    { "name": "9x16", "width": 1080, "height": 1920 }
+  ],
+  "disclaimer": "Education only — not investment, insurance, tax or legal advice. Talk to a licensed professional before acting.",
+  "scenes": [
+    {
+      "kind": "family",
+      "eyebrow": "Family wealth education",
+      "headline": "Every family needs a money plan.",
+      "vo": "Every family needs a money plan. Most of us were never shown one."
+    },
+    {
+      "kind": "screener",
+      "eyebrow": "Start free",
+      "headline": "Free 5-minute screener",
+      "chips": ["Your state", "Household income · a range is fine", "Kids and their ages", "Goals for the family"],
+      "note": "No bank logins. Ever.",
+      "vo": "Legacy Path starts with a free five-minute family screener. Ranges are fine, and it never asks for bank logins or Social Security numbers."
+    },
+    {
+      "kind": "plan",
+      "eyebrow": "Your family's plan",
+      "columns": [
+        { "label": "Do first", "items": ["Beneficiary forms", "Wills and powers of attorney"] },
+        { "label": "Work on next", "items": ["College savings options", "Life insurance basics"] },
+        { "label": "When you're ready", "items": ["Family trusts", "Legacy and burial planning"] }
+      ],
+      "vo": "You'll see what to do first, what to work on next, and what can wait."
+    },
+    {
+      "kind": "guides",
+      "eyebrow": "Every guide, for the whole household",
+      "tiles": ["Savings and credit", "Retirement", "A home", "Insurance", "Wills and trusts", "Funeral planning, in your tradition"],
+      "price": "$5 once · whole household · no subscription",
+      "vo": "And every guide is now five dollars. Once. For your whole household. That's the price, for good."
+    },
+    {
+      "kind": "endcard",
+      "headline": "Legacy Path",
+      "tagline": "From the cradle to the legacy years.",
+      "cta": "Free screener at legacy.morpheuscr.com",
+      "vo": "Legacy Path. From the cradle to the legacy years."
+    }
+  ]
+}
