@@ -13,6 +13,7 @@ import { basename, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import ffmpeg from 'ffmpeg-static'
 import { chromium } from 'playwright'
+import { parseVoice, voicesUsed, checkScript } from './script.mjs'
 
 const scriptPath = process.argv[2]
 if (!scriptPath) { console.error('Usage: npm run render -- scripts/<name>.json'); process.exit(1) }
@@ -21,8 +22,18 @@ const name = basename(scriptPath, '.json')
 const WORK = `.work/${name}`, OUT = 'out'
 mkdirSync(WORK, { recursive: true }); mkdirSync(OUT, { recursive: true })
 
-const voice = `voices/${script.voice}.onnx`
-if (!existsSync(voice)) { console.error(`Missing ${voice}. Run: npm run setup`); process.exit(1) }
+// Check the whole script before spending minutes on voice and picture.
+const problems = checkScript(script, { exists: existsSync })
+if (problems.length) { console.error('Script problems:\n  - ' + problems.join('\n  - ')); process.exit(1) }
+for (const v of voicesUsed(script)) {
+  if (!existsSync(`voices/${v}.onnx`)) { console.error(`Missing voices/${v}.onnx. Run: npm run setup`); process.exit(1) }
+}
+
+// Story scenes may point at art under tools/video/assets; hand the page file URLs.
+for (const s of script.scenes) {
+  if (s.image) s.imageUrl = pathToFileURL(resolve(s.image)).href
+}
+if (script.brand?.logo) script.brand.logoUrl = pathToFileURL(resolve(script.brand.logo)).href
 
 // ── 1. Voice every scene ────────────────────────────────────────────────────
 function wavSeconds(file) {
@@ -39,20 +50,28 @@ function wavSeconds(file) {
 
 console.log(`▶ ${script.title}`)
 const voiced = script.scenes.map((s, i) => {
+  if (!s.vo || !s.vo.trim()) {               // a silent beat: picture only
+    console.log(`  beat  ${i + 1}/${script.scenes.length}  silent  ${s.kind}`)
+    return { wav: null, secs: 0 }
+  }
   const wav = `${WORK}/vo-${i}.wav`
-  execFileSync('python3', ['-m', 'piper', '-m', voice, '--length-scale', String(script.lengthScale ?? 1), '-f', wav],
-    { input: s.vo, stdio: ['pipe', 'ignore', 'ignore'] })
+  const { model, speaker } = parseVoice(s.voice ?? script.voice)
+  const args = ['-m', 'piper', '-m', `voices/${model}.onnx`, '--length-scale', String(s.lengthScale ?? script.lengthScale ?? 1), '-f', wav]
+  if (speaker != null) args.push('--speaker', String(speaker))
+  execFileSync('python3', args, { input: s.vo, stdio: ['pipe', 'ignore', 'ignore'] })
   const secs = wavSeconds(wav)
-  console.log(`  voice ${i + 1}/${script.scenes.length}  ${secs.toFixed(1)}s  ${s.kind}`)
+  console.log(`  voice ${i + 1}/${script.scenes.length}  ${secs.toFixed(1)}s  ${s.kind}${s.speaker ? ' · ' + s.speaker : ''}`)
   return { wav, secs }
 })
 
 // ── 2. Timeline: scenes sized to their voiceover, captions timed within it ──
-const LEAD = 0.5, TAIL = 0.7, END_HOLD = 2.2
+// Pacing: explainers breathe between scenes; drama can tighten it with
+// "pacing": { "lead": 0.25, "tail": 0.35 }. "hold" adds seconds to one scene.
+const LEAD = script.pacing?.lead ?? 0.5, TAIL = script.pacing?.tail ?? 0.7, END_HOLD = script.pacing?.endHold ?? 2.2
 let t = 0
 const scenes = script.scenes.map((s, i) => {
   const last = i === script.scenes.length - 1
-  const dur = LEAD + voiced[i].secs + (last ? END_HOLD : TAIL)
+  const dur = LEAD + voiced[i].secs + (s.hold ?? 0) + (last ? END_HOLD : TAIL)
   const sc = { start: t, dur, voStart: t + LEAD, voEnd: t + LEAD + voiced[i].secs }
   t += dur
   return sc
@@ -70,6 +89,7 @@ function phrases(sentence, max = 7) {
 }
 const captions = []
 script.scenes.forEach((s, i) => {
+  if (!voiced[i].wav || s.captions === false) return
   const chunks = s.vo.split(/(?<=[.:;?!])\s+/).flatMap(sentence => phrases(sentence))
   const chars = chunks.reduce((n, c) => n + c.length, 0)
   let at = scenes[i].voStart
@@ -89,19 +109,22 @@ writeFileSync(`${OUT}/${name}.srt`, srt)
 
 // ── 3. One narration track ──────────────────────────────────────────────────
 const narration = `${WORK}/narration.wav`
+const spoken = voiced.map((v, i) => ({ ...v, at: scenes[i].voStart })).filter(v => v.wav)
+if (!spoken.length) throw new Error('Every scene is silent: give at least one scene a "vo" line')
 execFileSync(ffmpeg, [
   '-y', '-hide_banner', '-loglevel', 'error',
-  ...voiced.flatMap(v => ['-i', v.wav]),
+  ...spoken.flatMap(v => ['-i', v.wav]),
   '-filter_complex',
-  voiced.map((v, i) => `[${i}:a]adelay=${Math.round(scenes[i].voStart * 1000)}:all=1[a${i}]`).join(';') + ';' +
-  voiced.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${voiced.length}:normalize=0,apad,atrim=0:${total.toFixed(3)}[out]`,
+  spoken.map((v, i) => `[${i}:a]adelay=${Math.round(v.at * 1000)}:all=1[a${i}]`).join(';') + ';' +
+  spoken.map((_, i) => `[a${i}]`).join('') + `amix=inputs=${spoken.length}:normalize=0,apad,atrim=0:${total.toFixed(3)}[out]`,
   '-map', '[out]', '-ar', '48000', '-ac', '2', narration,
 ])
 
 // ── 4. Picture, per aspect ratio ────────────────────────────────────────────
 const fps = script.fps ?? 30
 const frames = Math.ceil(total * fps)
-const browser = await chromium.launch()
+// CHROMIUM_PATH lets a machine with its own Chromium skip "npx playwright install".
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH, args: ['--headless', '--no-sandbox'] } : {})
 for (const o of script.outputs) {
   const page = await browser.newPage({ viewport: { width: o.width, height: o.height }, deviceScaleFactor: 1 })
   await page.goto(pathToFileURL(resolve('template.html')).href)
@@ -126,8 +149,9 @@ for (const o of script.outputs) {
   enc.stdin.end()
   await done
 
-  // Thumbnail: the opening headline, fully on screen.
-  await page.evaluate(ts => window.renderAt(ts), scenes[0].start + scenes[0].dur - 0.8)
+  // Thumbnail: the scene marked "thumbnail": true, else the opening one, fully on screen.
+  const ti = Math.max(0, script.scenes.findIndex(s => s.thumbnail))
+  await page.evaluate(ts => window.renderAt(ts), scenes[ti].start + scenes[ti].dur - 0.8)
   await page.screenshot({ path: `${OUT}/${name}-${o.name}-thumb.jpg`, type: 'jpeg', quality: 90 })
   await page.close()
   console.log(`  ✓ ${file}  (${o.width}×${o.height}, ${total.toFixed(1)}s)`)

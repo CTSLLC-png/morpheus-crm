@@ -1,11 +1,12 @@
 {
   "name": "morpheus-video",
   "private": true,
-  "description": "In-house video renderer for Campaign Studio scripts: Piper voice + branded HTML scenes + ffmpeg. No paid services.",
+  "description": "In-house video renderer for Creator Studio: explainers, social cuts and mini-drama episodes. Piper voice + branded HTML scenes + ffmpeg. No paid services.",
   "type": "module",
   "scripts": {
     "setup": "node setup.mjs",
-    "render": "node render.mjs"
+    "render": "node render.mjs",
+    "check": "node script.mjs"
   },
   "dependencies": {
     "@fontsource/public-sans": "^5.0.0",

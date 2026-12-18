@@ -1,0 +1,31 @@
+{
+  "title": "Mini-drama template: Episode 1, The Key",
+  "$comment": "Starter for a vertical drama episode. Each story scene is one line of dialogue or one silent beat. Put character and location art under tools/video/assets/<series>/ and add \"image\" to a scene; without art, a scene shows a mood background and its setting line. Voices: give each character one voice and keep it for the whole series.",
+  "brand": {
+    "name": "The Key",
+    "mark": "none",
+    "colors": { "primary": "#1B1D2B", "primary2": "#3A2F4F", "accent": "#C9A25B", "accentSoft": "#EADFC8", "background": "#101119", "ink": "#08090F", "muted": "#9A9AB0", "line": "#2A2C3D" }
+  },
+  "voice": "en-us-lessac-medium",
+  "lengthScale": 1.0,
+  "fps": 30,
+  "progress": false,
+  "pacing": { "lead": 0.25, "tail": 0.35, "endHold": 2.5 },
+  "outputs": [
+    { "name": "9x16", "width": 1080, "height": 1920 }
+  ],
+  "scenes": [
+    { "kind": "story", "setting": "Grandma's porch · Late", "move": "in", "hold": 1.6, "vo": "" },
+    { "kind": "story", "setting": "Grandma's porch · Late", "speaker": "Dee", "voice": "en-us-amy-low", "move": "in",
+      "vo": "You left the light on. You never leave the light on." },
+    { "kind": "story", "setting": "Grandma's porch · Late", "speaker": "Marcus", "voice": "en-us-ryan-medium", "move": "right",
+      "vo": "Because I knew you'd come back for it." },
+    { "kind": "story", "setting": "Grandma's porch · Late", "speaker": "Dee", "voice": "en-us-amy-low", "move": "left",
+      "vo": "Come back for what?" },
+    { "kind": "story", "setting": "Grandma's porch · Late", "headline": "He holds up a key.", "move": "in", "hold": 1.4, "vo": "", "thumbnail": true },
+    { "kind": "story", "setting": "Grandma's porch · Late", "speaker": "Marcus", "voice": "en-us-ryan-medium", "move": "in",
+      "vo": "She left the house to both of us. And she left a note." },
+    { "kind": "card", "eyebrow": "The Key", "headline": "What did the note say?", "sub": "Episode 2 · Follow so you don't miss it",
+      "vo": "" , "hold": 2.2 }
+  ]
+}

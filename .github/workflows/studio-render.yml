@@ -127,9 +127,13 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           npm run setup
-      - name: Test the vault publisher and render queue client
+      - name: Test the renderer helpers and check the scripts
         if: steps.plan.outputs.scripts != ''
-        run: node --test publish.test.mjs queue.test.mjs
+        run: |
+          node --test script.test.mjs publish.test.mjs queue.test.mjs
+          npm run check -- $SCRIPTS
+        env:
+          SCRIPTS: ${{ steps.plan.outputs.scripts }}
       - name: Render
         if: steps.plan.outputs.scripts != ''
         env:
