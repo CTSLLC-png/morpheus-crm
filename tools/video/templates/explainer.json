@@ -1,0 +1,34 @@
+{
+  "title": "Explainer template: how Creator Studio makes a video",
+  "$comment": "Starter for any brand. Copy to scripts/<name>.json, replace the brand and every line with copy from an approved Campaign Studio draft, then render. Shows each any-brand scene kind once.",
+  "brand": {
+    "name": "Creator Studio",
+    "colors": { "primary": "#1F2A44", "primary2": "#2E3D61", "accent": "#D9822B", "accentSoft": "#F7E3CC", "background": "#F4F5F8", "ink": "#141A2A", "muted": "#5B6478", "line": "#D8DCE5" }
+  },
+  "voice": "en-us-lessac-medium",
+  "lengthScale": 1.04,
+  "fps": 30,
+  "outputs": [
+    { "name": "9x16", "width": 1080, "height": 1920 },
+    { "name": "16x9", "width": 1920, "height": 1080 }
+  ],
+  "disclaimer": "",
+  "scenes": [
+    { "kind": "title", "eyebrow": "Creator Studio", "headline": "One script. Every format.", "sub": "Vertical and widescreen, narrated and captioned.",
+      "vo": "What if one short script could become every video you need?" },
+    { "kind": "steps", "eyebrow": "How it works", "headline": "Three steps", "steps": ["Write the script", "Queue the render", "Post from the vault"],
+      "vo": "Write the script. Queue the render. Then post the finished files straight from the vault." },
+    { "kind": "stat", "eyebrow": "Cost per video", "value": "$0", "label": "No paid services, no API keys",
+      "vo": "Voice, picture and captions are all made in house, so a render costs nothing." },
+    { "kind": "points", "eyebrow": "Every render includes", "headline": "Ready to post", "items": ["Vertical for Reels, TikTok and Shorts", "Widescreen for YouTube and LinkedIn", "Captions burned in, plus a caption file", "A thumbnail for each format"],
+      "vo": "Every render gives you a vertical cut, a widescreen cut, burned-in captions, a caption file and thumbnails." },
+    { "kind": "compare", "eyebrow": "Before and after",
+      "left": { "label": "Before", "items": ["Hire an editor", "Wait a week", "One format"] },
+      "right": { "label": "With Creator Studio", "items": ["Write a script", "Minutes on a runner", "Every format"] },
+      "vo": "No editor to book and no week of waiting. Just a script and a few minutes." },
+    { "kind": "quote", "quote": "Make it once. Post it everywhere.", "by": "The Creator Studio rule",
+      "vo": "Make it once. Post it everywhere." },
+    { "kind": "endcard", "headline": "Creator Studio", "tagline": "Part of Morpheus.", "cta": "Queue your first render",
+      "vo": "Creator Studio. Part of Morpheus." }
+  ]
+}

@@ -76,13 +76,68 @@
   .endcard .disclaimer { position: absolute; left: 6vmin; right: 6vmin; bottom: 4vmin; text-align: center;
                          color: rgba(255,255,255,.82); font-size: 1.9vmin; line-height: 1.4; }
 
+
+  /* ── Any-brand scene kinds ─────────────────────────────────────────────── */
+  .sub { font-size: 3.4vmin; color: var(--muted); font-weight: 600; text-align: center; max-width: 80vmin; line-height: 1.35; }
+  .v .sub { font-size: 3.8vmin; }
+  .items { display: flex; flex-direction: column; gap: 2vmin; width: min(110vmin, 86vw); }
+  .item { display: flex; align-items: center; gap: 2.4vmin; background: var(--white); border: .25vmin solid var(--line);
+          border-radius: 2vmin; padding: 2.2vmin 3vmin; font-size: 3.2vmin; font-weight: 600; box-shadow: 0 1.5vmin 3vmin rgba(0,0,0,.06); }
+  .v .item { font-size: 3.6vmin; }
+  .item .check { width: 4.4vmin; height: 4.4vmin; font-size: 2.6vmin; }
+  .stat-value { font-family: Spectral; font-weight: 700; color: var(--forest); font-size: 24vmin; line-height: 1; }
+  .stat-label { font-family: Spectral; font-weight: 700; color: var(--ink); font-size: 5.4vmin; text-align: center; max-width: 84vw; }
+  .steps { display: flex; gap: 3vmin; justify-content: center; width: 100%; }
+  .v .steps { flex-direction: column; width: 80vmin; }
+  .step { flex: 1; max-width: 42vmin; background: var(--white); border: .25vmin solid var(--line); border-radius: 2.4vmin;
+          padding: 3vmin; display: flex; flex-direction: column; gap: 1.6vmin; box-shadow: 0 2vmin 4vmin rgba(0,0,0,.07); }
+  .v .step { max-width: none; flex-direction: row; align-items: center; }
+  .step .num { width: 7vmin; height: 7vmin; border-radius: 50%; background: var(--gold); color: var(--white); display: grid;
+               place-items: center; font-weight: 700; font-size: 3.6vmin; flex: none; }
+  .step .txt { font-size: 3vmin; font-weight: 600; line-height: 1.3; }
+  .v .step .txt { font-size: 3.5vmin; }
+  .quote-mark { font-family: Spectral; font-weight: 700; color: var(--gold); font-size: 20vmin; line-height: .6; height: 9vmin; }
+  .quote-text { font-family: Spectral; font-weight: 600; color: var(--forest); font-size: 6.4vmin; line-height: 1.2; text-align: center; max-width: 88vw; }
+  .quote-by { font-weight: 700; color: var(--muted); font-size: 2.8vmin; letter-spacing: .08em; text-transform: uppercase; }
+  .compare { display: flex; gap: 3vmin; width: min(150vmin, 90vw); }
+  .v .compare { flex-direction: column; width: 80vmin; }
+  .side { flex: 1; border-radius: 2.4vmin; padding: 3.2vmin; display: flex; flex-direction: column; gap: 1.6vmin; }
+  .side.l { background: var(--white); border: .25vmin solid var(--line); }
+  .side.r { background: var(--forest); color: var(--white); }
+  .side h3 { font-family: Spectral; font-weight: 700; font-size: 4.4vmin; }
+  .side.l h3 { color: var(--muted); } .side.r h3 { color: var(--gold-soft); }
+  .side li { list-style: none; font-size: 2.9vmin; font-weight: 600; line-height: 1.3; }
+  .v .side li { font-size: 3.4vmin; }
+  .card { background: var(--forest); }
+  .card .eyebrow { color: var(--gold-soft); }
+  .card .headline { color: var(--white); font-size: 9vmin; }
+  .card .sub { color: rgba(255,255,255,.8); }
+
+  /* story: full-bleed art or a mood background, for drama and narrative */
+  .story { padding: 0; background: radial-gradient(120% 90% at 50% 30%, var(--forest-2), var(--ink)); }
+  .story .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 50% 40%; }
+  .story .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 45%, rgba(0,0,0,.55) 100%); }
+  .story .setting { position: relative; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--gold-soft);
+                    font-size: 2.6vmin; text-align: center; padding: 0 8vmin; }
+  .story .headline { position: relative; color: var(--white); padding: 0 8vmin; }
+  .speaker { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(5vmin + 9.5vmin); background: var(--gold);
+             color: var(--white); font-weight: 700; font-size: 2.4vmin; letter-spacing: .1em; text-transform: uppercase;
+             padding: .9vmin 2.2vmin; border-radius: 10vmin; }
+  .v .speaker { bottom: calc(7vmin + 10.5vmin); font-size: 2.8vmin; }
+  .speaker:empty { display: none; }
+  .brand .mono { width: 5vmin; height: 5vmin; border-radius: 1.4vmin; background: var(--forest); color: var(--white);
+                 display: grid; place-items: center; font-size: 3vmin; }
+  .brand img { height: 5.6vmin; width: auto; }
+  .endcard .mark .mono { display: grid; place-items: center; color: var(--white); width: 100%; height: 100%; border-radius: 4vmin; background: var(--gold); font-family: Spectral; font-size: 10vmin; }
+  .endcard .mark img { width: 100%; height: 100%; object-fit: contain; }
+
   /* persistent chrome */
   .brand { position: absolute; top: 4vmin; left: 5vmin; display: flex; align-items: center; gap: 1.4vmin;
            color: var(--forest); font-family: Spectral; font-weight: 700; font-size: 3vmin; }
   .brand svg { width: 5vmin; height: 5vmin; }
   .captions { position: absolute; left: 50%; bottom: 5vmin; transform: translateX(-50%); width: min(84vw, 140vmin);
               text-align: center; font-weight: 700; font-size: 3.2vmin; line-height: 1.35; color: var(--white);
-              background: rgba(23,35,31,.86); padding: 1.6vmin 2.6vmin; border-radius: 1.6vmin; }
+              background: color-mix(in srgb, var(--ink) 86%, transparent); padding: 1.6vmin 2.6vmin; border-radius: 1.6vmin; }
   .v .captions { font-size: 3.6vmin; bottom: 7vmin; }
   .captions:empty { display: none; }
   .progress { position: absolute; left: 0; bottom: 0; height: .7vmin; background: var(--gold); }
@@ -104,7 +159,24 @@ const FAMILY = `<svg viewBox="0 0 400 260" aria-hidden="true">
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
-function sceneHTML(s) {
+// Brand: Legacy Path unless the script says otherwise, so older scripts render unchanged.
+const COLOR_VARS = { primary: '--forest', primary2: '--forest-2', accent: '--gold', accentSoft: '--gold-soft',
+                     background: '--cream', ink: '--ink', muted: '--muted', line: '--line' }
+function markHTML() {
+  const b = window.__SCRIPT.brand
+  if (!b) return MARK
+  if (b.logoUrl) return `<img src="${esc(b.logoUrl)}" alt="">`
+  if (b.mark === 'none') return ''
+  return `<span class="mono">${esc((b.name ?? '?').trim().charAt(0).toUpperCase())}</span>`
+}
+// Stagger list items across the scene's narration so each lands as it is said.
+function spread(idx, j, n) {
+  const sc = window.__SCRIPT.timeline.scenes[idx], first = 0.7
+  const room = Math.max(0.4, (sc.voEnd - sc.voStart) - 1.2)
+  return (first + (n > 1 ? (room * j) / (n - 1) : 0)).toFixed(2)
+}
+
+function sceneHTML(s, idx) {
   const eyebrow = s.eyebrow ? `<div class="eyebrow" data-anim="fade" data-at="0">${esc(s.eyebrow)}</div>` : ''
   switch (s.kind) {
     case 'family':
@@ -129,12 +201,41 @@ function sceneHTML(s) {
       return `<div class="scene">${eyebrow}<div class="tiles">
         ${s.tiles.map((t, i) => `<div class="tile" data-anim="pop" data-at="${0.5 + i * 0.9}">${esc(t)}</div>`).join('')}
         </div><div class="price" data-anim="up" data-at="${0.8 + s.tiles.length * 0.9}">${esc(s.price)}</div></div>`
+    case 'title':
+      return `<div class="scene">${eyebrow}<div class="headline" data-anim="up" data-at="0.3">${esc(s.headline)}</div>
+        ${s.sub ? `<div class="sub" data-anim="fade" data-at="1">${esc(s.sub)}</div>` : ''}</div>`
+    case 'points':
+      return `<div class="scene">${eyebrow}<div class="headline" data-anim="up" data-at="0.2">${esc(s.headline)}</div>
+        <div class="items">${s.items.map((t, j) => `<div class="item" data-anim="left" data-at="${spread(idx, j, s.items.length)}"><span class="check">✓</span>${esc(t)}</div>`).join('')}</div></div>`
+    case 'stat':
+      return `<div class="scene">${eyebrow}<div class="stat-value" data-anim="pop" data-at="0.3">${esc(s.value)}</div>
+        <div class="stat-label" data-anim="up" data-at="0.9">${esc(s.label)}</div>
+        ${s.note ? `<div class="note" data-anim="fade" data-at="1.6">${esc(s.note)}</div>` : ''}</div>`
+    case 'steps':
+      return `<div class="scene">${eyebrow}${s.headline ? `<div class="headline" data-anim="up" data-at="0.2">${esc(s.headline)}</div>` : ''}
+        <div class="steps">${s.steps.map((t, j) => `<div class="step" data-anim="up" data-at="${spread(idx, j, s.steps.length)}"><div class="num">${j + 1}</div><div class="txt">${esc(t)}</div></div>`).join('')}</div></div>`
+    case 'quote':
+      return `<div class="scene"><div class="quote-mark" data-anim="fade" data-at="0">“</div>
+        <div class="quote-text" data-anim="up" data-at="0.3">${esc(s.quote)}</div>
+        ${s.by ? `<div class="quote-by" data-anim="fade" data-at="1.2">${esc(s.by)}</div>` : ''}</div>`
+    case 'compare': {
+      const side = (c, cls, at) => `<div class="side ${cls}" data-anim="up" data-at="${at}"><h3>${esc(c.label ?? '')}</h3><ul>
+        ${(c.items ?? []).map((it, j) => `<li data-anim="fade" data-at="${at + 0.3 + j * 0.35}">${esc(it)}</li>`).join('')}</ul></div>`
+      return `<div class="scene">${eyebrow}<div class="compare">${side(s.left, 'l', 0.3)}${side(s.right, 'r', 1.4)}</div></div>`
+    }
+    case 'card':
+      return `<div class="scene card">${eyebrow}<div class="headline" data-anim="up" data-at="0.3">${esc(s.headline)}</div>
+        ${s.sub ? `<div class="sub" data-anim="fade" data-at="1">${esc(s.sub)}</div>` : ''}</div>`
+    case 'story':
+      return `<div class="scene story">${s.imageUrl ? `<img class="art" src="${esc(s.imageUrl)}" alt="">` : ''}<div class="shade"></div>
+        ${s.setting ? `<div class="setting" data-anim="fade" data-at="0.2">${esc(s.setting)}</div>` : ''}
+        ${s.headline ? `<div class="headline" data-anim="up" data-at="0.5">${esc(s.headline)}</div>` : ''}</div>`
     case 'endcard':
-      return `<div class="scene endcard"><div class="mark" data-anim="pop" data-at="0.1">${MARK}</div>
+      return `<div class="scene endcard"><div class="mark" data-anim="pop" data-at="0.1">${markHTML()}</div>
         <div class="headline" data-anim="up" data-at="0.3">${esc(s.headline)}</div>
-        <div class="tagline" data-anim="up" data-at="0.8">${esc(s.tagline)}</div>
-        <div class="cta" data-anim="pop" data-at="1.4">${esc(s.cta)}</div>
-        <div class="disclaimer" data-anim="fade" data-at="0.6">${esc(window.__SCRIPT.disclaimer)}</div></div>`
+        ${s.tagline ? `<div class="tagline" data-anim="up" data-at="0.8">${esc(s.tagline)}</div>` : ''}
+        ${s.cta ? `<div class="cta" data-anim="pop" data-at="1.4">${esc(s.cta)}</div>` : ''}
+        ${window.__SCRIPT.disclaimer ? `<div class="disclaimer" data-anim="fade" data-at="0.6">${esc(window.__SCRIPT.disclaimer)}</div>` : ''}</div>`
   }
   throw new Error('Unknown scene kind: ' + s.kind)
 }
@@ -147,14 +248,30 @@ const TRANS = {
   pop:  p => ({ opacity: p, transform: `scale(${0.85 + 0.15 * p})` }),
 }
 
+// Slow camera moves on story art; p runs 0→1 across the scene.
+const MOVES = {
+  in:    p => `scale(${1 + 0.1 * p})`,
+  out:   p => `scale(${1.1 - 0.1 * p})`,
+  left:  p => `scale(1.12) translateX(${3 - 6 * p}%)`,
+  right: p => `scale(1.12) translateX(${-3 + 6 * p}%)`,
+  still: () => 'none',
+}
+
 window.setup = (script, orientation) => {
   window.__SCRIPT = script
   document.body.className = orientation
   const stage = document.getElementById('stage')
+  for (const [k, v] of Object.entries(script.brand?.colors ?? {})) {
+    if (COLOR_VARS[k]) document.documentElement.style.setProperty(COLOR_VARS[k], v)
+  }
+  const brandName = script.brand ? (script.brand.name ?? '') : 'Legacy Path'
   stage.innerHTML = script.scenes.map(sceneHTML).join('') +
-    `<div class="brand" id="brand">${MARK}<span>Legacy Path</span></div><div class="captions" id="cap"></div><div class="progress" id="bar"></div>`
-  window.__els = [...stage.querySelectorAll('.scene')].map(el => ({ el, parts: [...el.querySelectorAll('[data-anim]')] }))
-  return document.fonts.ready.then(() => true)
+    `<div class="brand" id="brand">${markHTML()}<span>${esc(brandName)}</span></div><div class="speaker" id="spk"></div>` +
+    `<div class="captions" id="cap"></div><div class="progress" id="bar"></div>`
+  if (script.progress === false) document.getElementById('bar').style.display = 'none'
+  window.__els = [...stage.querySelectorAll('.scene')].map(el => ({ el, parts: [...el.querySelectorAll('[data-anim]')], art: el.querySelector('.art') }))
+  const images = [...stage.querySelectorAll('img')].map(img => img.decode().catch(() => { throw new Error('Could not load ' + img.src) }))
+  return Promise.all([document.fonts.ready, ...images]).then(() => true)
 }
 
 // Deterministic: every frame is a pure function of t, so renders are repeatable.
@@ -171,11 +288,17 @@ window.renderAt = (t) => {
       const k = ease((local - Number(p.dataset.at)) / 0.6)
       Object.assign(p.style, TRANS[p.dataset.anim](k))
     }
+    const art = window.__els[i].art
+    if (art) art.style.transform = MOVES[window.__SCRIPT.scenes[i].move ?? 'in'](Math.min(Math.max(local / s.dur, 0), 1))
   })
-  const onEnd = t >= scenes[scenes.length - 1].start
-  document.getElementById('brand').style.opacity = onEnd ? 0 : 1
+  const cur = scenes.findIndex(s => t >= s.start && t < s.start + s.dur)
+  const scene = window.__SCRIPT.scenes[cur < 0 ? scenes.length - 1 : cur]
+  const onEnd = t >= scenes[scenes.length - 1].start && scene.kind === 'endcard'
+  const bare = ['story', 'card', 'endcard'].includes(scene.kind)   // drama frames carry no logo bug
+  document.getElementById('brand').style.opacity = onEnd || bare ? 0 : 1
   const cap = captions.find(c => t >= c.start && t < c.end)
   document.getElementById('cap').textContent = cap && !onEnd ? cap.text : ''
+  document.getElementById('spk').textContent = cap && scene.speaker ? scene.speaker : ''
   document.getElementById('bar').style.width = `${(t / total) * 100}%`
 }
 </script>
