@@ -1,0 +1,55 @@
+{
+  "expo": {
+    "name": "Legacy Path",
+    "slug": "legacypath",
+    "owner": "certified-training-standards-llc",
+    "scheme": "legacypath",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.morpheuscr.legacypath",
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.morpheuscr.legacypath",
+      "allowBackup": false,
+      "adaptiveIcon": {
+        "backgroundColor": "#1C3D35",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false,
+          "configureAndroidBackup": false
+        }
+      ],
+      "expo-web-browser",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#1C3D35"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "7b900175-0287-467a-b34f-517468e9476c"
+      }
+    }
+  }
+}

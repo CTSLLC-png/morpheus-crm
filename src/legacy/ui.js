@@ -362,7 +362,7 @@ function viewScreener(){
     const lab = (f.type==="seg"||f.type==="multi") ? `<span class="flabel">${esc(f.label)}</span>` : `<label for="f_${f.id}">${esc(f.label)}</label>`;
     return `<div class="field ${f.type==="seg"||f.wide?"wide":""}">${lab}${input}${f.help?`<span class="help">${esc(f.help)}</span>`:""}</div>`;
   };
-  return `<div class="pagehead"><div class="eyebrow">Screener · step ${S.step+1} of ${STEPS.length}</div><h1>${esc(st.title)}</h1><p>${esc(st.intro)} Your answers stay on this device in the prototype.</p></div>
+  return `<div class="pagehead"><div class="eyebrow">Screener · step ${S.step+1} of ${STEPS.length}</div><h1>${esc(st.title)}</h1><p>${esc(st.intro)} Your answers are saved to your account.</p></div>
   <div class="stepper">${STEPS.map((s,i)=>`<span class="${i===S.step?"on":i<S.step?"done":""}">${i+1}. ${esc(s.title)}</span>`).join("")}</div>
   <form class="form" id="sform" novalidate>${st.fields.map(field).join("")}</form>
   <p class="muted" id="ferr" role="alert" hidden></p>
