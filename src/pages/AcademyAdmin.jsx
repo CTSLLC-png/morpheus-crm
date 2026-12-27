@@ -13,7 +13,7 @@ import { BARE_BUTTON, Tabs, TabPanel } from '../components/a11y.jsx'
 
 function pctColor(p) { return p >= 80 ? '#0F6E56' : p >= 40 ? '#854F0B' : '#5D768A' }
 
-/** Checkpoint pass mark. Mirrors saveCheckpointAttempt's `passed = score >= 80`. */
+/** Checkpoint pass mark. Mirrors edu_submit_checkpoint in sql/0024. */
 const PASS_MARK = 80
 
 function scoreColor(s) {

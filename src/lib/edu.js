@@ -44,15 +44,12 @@ export async function getCourse(code = 'CAP-C') {
   return { ...course, modules }
 }
 
-/** Checkpoint questions for a module. */
+/** Learner: a module's checkpoint questions. The server leaves out the answer key. */
 export async function getCheckpointQuestions(moduleId) {
   const { data, error } = await supabase
-    .from('edu_checkpoint_questions')
-    .select('*')
-    .eq('module_id', moduleId)
-    .order('sort_order')
+    .rpc('edu_checkpoint_questions_for_learner', { p_module_id: moduleId })
   if (error) throw error
-  return data
+  return data ?? []
 }
 
 /**
@@ -116,18 +113,18 @@ export async function getCheckpointAttempts(participantId) {
   return data
 }
 
-/** Save a checkpoint attempt. passed = score >= 80. */
-export async function saveCheckpointAttempt(participantId, moduleId, score, answers) {
-  const { error } = await supabase
-    .from('edu_checkpoint_attempts')
-    .insert({
-      participant_id: participantId,
-      module_id: moduleId,
-      score,
-      passed: score >= 80,
-      answers,
-    })
+/**
+ * Learner: submit a checkpoint. The server grades it, records the attempt and,
+ * on a pass (80%), completes the checkpoint lesson.
+ * Returns { score, correct, total, passed, results: { [questionId]:
+ * { is_correct, correct_index?, explanation? } } }; the last two come only
+ * with a pass, because a retake uses the same questions.
+ */
+export async function submitCheckpointAttempt(moduleId, answers) {
+  const { data, error } = await supabase
+    .rpc('edu_submit_checkpoint', { p_module_id: moduleId, p_answers: answers })
   if (error) throw error
+  return data
 }
 
 // ── CREDENTIALS (EDU.REGISTRY) ─────────────────────────────────

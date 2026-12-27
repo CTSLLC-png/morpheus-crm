@@ -12,7 +12,7 @@ import { verifyUrlFor } from '../lib/site.js'
 import { BARE_BUTTON, Tabs, RadioCard } from '../components/a11y.jsx'
 import {
   listCourses, getCourse, getProgress, markLessonComplete,
-  getCheckpointQuestions, getCheckpointAttempts, saveCheckpointAttempt,
+  getCheckpointQuestions, getCheckpointAttempts, submitCheckpointAttempt,
   getMyCredentials,
 } from '../lib/edu.js'
 
@@ -106,11 +106,12 @@ export default function Academy() {
     } catch (e) { setError(e.message) }
   }
 
-  async function submitCheckpoint(moduleId, score, answers) {
-    try {
-      await saveCheckpointAttempt(participantId, moduleId, score, answers)
-      setAttempts(prev => [{ module_id: moduleId, score, passed: score >= 80, attempted_at: new Date().toISOString() }, ...prev])
-    } catch (e) { setError(e.message) }
+  // Errors go back to the quiz, so a failed submit keeps the learner's answers.
+  async function submitCheckpoint(moduleId, lessonId, answers) {
+    const r = await submitCheckpointAttempt(moduleId, answers)
+    setAttempts(prev => [{ module_id: moduleId, score: r.score, passed: r.passed, attempted_at: new Date().toISOString() }, ...prev])
+    if (r.passed) setDoneIds(prev => new Set([...prev, lessonId]))
+    return r
   }
 
   if (view.page === 'lesson') {
@@ -122,7 +123,7 @@ export default function Academy() {
         isDone={doneIds.has(lesson.id)}
         bestScore={bestByModule[module.id]}
         onComplete={() => completeLesson(lesson.id)}
-        onSubmitCheckpoint={(score, answers) => submitCheckpoint(module.id, score, answers)}
+        onSubmitCheckpoint={answers => submitCheckpoint(module.id, lesson.id, answers)}
         onBack={() => setView({ page: 'overview' })}
         onNav={(dir) => {
           let li = view.lessonIdx + dir
@@ -248,7 +249,7 @@ function LessonView({ course, module, lesson, isDone, bestScore, onComplete, onS
         <Markdown text={lesson.content_md} />
 
         {isCheckpoint
-          ? <CheckpointQuiz moduleId={module.id} bestScore={bestScore} onSubmit={onSubmitCheckpoint} onDone={onComplete} />
+          ? <CheckpointQuiz moduleId={module.id} bestScore={bestScore} onSubmit={onSubmitCheckpoint} />
           : (
             <div style={{ display: 'flex', gap: '8px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #F0F4F8' }}>
               {!isDone && <button style={st.btnTeal} onClick={onComplete}>Mark lesson complete ✓</button>}
@@ -264,24 +265,26 @@ function LessonView({ course, module, lesson, isDone, bestScore, onComplete, onS
 }
 
 // ── Checkpoint quiz ───────────────────────────────────────────
-function CheckpointQuiz({ moduleId, bestScore, onSubmit, onDone }) {
+function CheckpointQuiz({ moduleId, bestScore, onSubmit }) {
   const [questions, setQuestions] = useState(null)
   const [answers, setAnswers]     = useState({})
   const [result, setResult]       = useState(null)
+  const [busy, setBusy]           = useState(false)
+  const [error, setError]         = useState(null)
 
   useEffect(() => {
-    getCheckpointQuestions(moduleId).then(setQuestions).catch(() => setQuestions([]))
+    getCheckpointQuestions(moduleId).then(setQuestions).catch(e => setError(e.message))
   }, [moduleId])
 
+  if (!questions && error) return <div style={st.error} role="alert">Could not load the checkpoint: {error}</div>
   if (!questions) return <div style={st.loading}>Loading checkpoint…</div>
   if (!questions.length) return <div style={st.empty}>Checkpoint questions coming soon.</div>
 
-  function grade() {
-    const correct = questions.filter(q => answers[q.id] === q.correct_index).length
-    const score = Math.round((correct / questions.length) * 100)
-    setResult({ score, correct })
-    onSubmit(score, answers)
-    if (score >= 80) onDone()
+  async function grade() {
+    setBusy(true)
+    setError(null)
+    try { setResult(await onSubmit(answers)) } catch (e) { setError(e.message) }
+    setBusy(false)
   }
 
   const answered = Object.keys(answers).length
@@ -297,12 +300,14 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit, onDone }) {
       {questions.map((q, qi) => {
         const chosen = answers[q.id]
         const showFeedback = result != null
+        const marked = result?.results?.[q.id]
         return (
           <div key={q.id} style={st.qCard}>
             <div style={st.qText}><b>{qi + 1}.</b> {q.question}</div>
             {q.options.map((opt, oi) => {
               const isChosen = chosen === oi
-              const isCorrect = q.correct_index === oi
+              // The right answer is known only after a pass, or if it was chosen.
+              const isCorrect = marked?.correct_index === oi || (isChosen && marked?.is_correct === true)
               let bg = '#fff', border = '#CBD8E6', color = '#33475E'
               if (showFeedback && isCorrect)              { bg = '#E1F5EE'; border = '#0F6E56'; color = '#0F6E56' }
               else if (showFeedback && isChosen)          { bg = '#FAECE7'; border = '#993C1D'; color = '#993C1D' }
@@ -312,7 +317,7 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit, onDone }) {
                   name={`checkpoint-${q.id}`}
                   value={oi}
                   checked={isChosen}
-                  disabled={showFeedback}
+                  disabled={showFeedback || busy}
                   onChange={v => !showFeedback && setAnswers(a => ({ ...a, [q.id]: v }))}
                   style={{ ...st.opt, background: bg, borderColor: border, color }}>
                   {opt}
@@ -321,21 +326,22 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit, onDone }) {
                 </RadioCard>
               )
             })}
-            {showFeedback && q.explanation && (
-              <div style={st.explain}>{q.explanation}</div>
+            {marked?.explanation && (
+              <div style={st.explain}>{marked.explanation}</div>
             )}
           </div>
         )
       })}
 
+      {error && <div style={{ ...st.error, marginBottom: '12px' }} role="alert">Not submitted: {error}</div>}
       {!result ? (
-        <button style={{ ...st.btnPrimary, opacity: answered === questions.length ? 1 : 0.5 }}
-          disabled={answered !== questions.length} onClick={grade}>
-          Submit checkpoint ({answered}/{questions.length} answered)
+        <button style={{ ...st.btnPrimary, opacity: answered === questions.length && !busy ? 1 : 0.5 }}
+          disabled={answered !== questions.length || busy} onClick={grade}>
+          {busy ? 'Submitting…' : `Submit checkpoint (${answered}/${questions.length} answered)`}
         </button>
       ) : (
-        <div style={{ ...st.banner, background: result.score >= 80 ? '#0F6E56' : '#854F0B', color: '#fff' }}>
-          {result.score >= 80
+        <div style={{ ...st.banner, background: result.passed ? '#0F6E56' : '#854F0B', color: '#fff' }}>
+          {result.passed
             ? <>Passed — <b>{result.score}</b> ({result.correct}/{questions.length} correct). Checkpoint recorded. 🎉</>
             : <>Score <b>{result.score}</b> ({result.correct}/{questions.length}). 80 needed — review the module and retake. Your best score counts.</>}
           <button style={{ ...st.btn, marginLeft: 'auto' }} onClick={() => { setResult(null); setAnswers({}) }}>Retake</button>

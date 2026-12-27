@@ -1,0 +1,42 @@
+name: Academy checkpoint grading
+# Checks in a disposable Postgres that learners cannot read the answer key or
+# write their own scores, and that grading is right.
+on:
+  pull_request:
+    paths:
+      - 'sql/0024_edu_checkpoint_grading.sql'
+      - 'sql/0025_edu_checkpoint_lockdown.sql'
+      - 'sql/tests/edu_checkpoint_*.sql'
+      - '.github/workflows/edu-checkpoint.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  edu-checkpoint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: edu
+          POSTGRES_PASSWORD: disposable_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d edu"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGDATABASE: edu
+      PGUSER: postgres
+      PGPASSWORD: disposable_only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Grade, lock down and check
+        run: |
+          for f in tests/edu_checkpoint_bootstrap 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown tests/edu_checkpoint_integration; do
+            psql -X -q -v ON_ERROR_STOP=1 -f "sql/$f.sql"
+          done
