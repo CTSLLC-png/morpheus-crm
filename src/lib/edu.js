@@ -116,7 +116,8 @@ export async function getCheckpointAttempts(participantId) {
 /**
  * Learner: submit a checkpoint. The server grades it, records the attempt and,
  * on a pass (80%), completes the checkpoint lesson.
- * Returns { score, correct, total, passed, results: { [questionId]:
+ * Refused once the 3 tries are used, or after a pass (sql/0026).
+ * Returns { score, correct, total, passed, tries_allowed, tries_left, results: { [questionId]:
  * { is_correct, correct_index?, explanation? } } }; the last two come only
  * with a pass, because a retake uses the same questions.
  */
@@ -125,6 +126,21 @@ export async function submitCheckpointAttempt(moduleId, answers) {
     .rpc('edu_submit_checkpoint', { p_module_id: moduleId, p_answers: answers })
   if (error) throw error
   return data
+}
+
+/** Learner: { passed, tries_allowed, tries_left } for one checkpoint. */
+export async function getCheckpointStanding(moduleId) {
+  const { data, error } = await supabase
+    .rpc('edu_my_checkpoint_standing', { p_module_id: moduleId })
+  if (error) throw error
+  return data
+}
+
+/** Staff: give a locked-out learner a fresh set of tries at one checkpoint. */
+export async function grantCheckpointTries(participantId, moduleId) {
+  const { error } = await supabase
+    .rpc('edu_grant_checkpoint_tries', { p_participant_id: participantId, p_module_id: moduleId })
+  if (error) throw error
 }
 
 // ── CREDENTIALS (EDU.REGISTRY) ─────────────────────────────────
@@ -201,17 +217,20 @@ export async function verifyCredential(code) {
 /** Staff: per-participant academy progress rollup. */
 export async function getAcademyOverview(courseId) {
   const [{ data: participants, error: pErr }, { data: progress, error: gErr },
-         { data: attempts, error: aErr }, { data: lessons, error: lErr }] = await Promise.all([
+         { data: attempts, error: aErr }, { data: lessons, error: lErr },
+         { data: grants, error: grErr }] = await Promise.all([
     supabase.from('participants').select('id, full_name, cts_id, program_source'),
     supabase.from('edu_progress').select('participant_id, lesson_id'),
-    supabase.from('edu_checkpoint_attempts').select('participant_id, module_id, score, passed'),
+    supabase.from('edu_checkpoint_attempts').select('participant_id, module_id, score, passed, attempted_at'),
     supabase.from('edu_lessons').select('id, module_id, edu_modules!inner(course_id, status)')
       .eq('edu_modules.course_id', courseId).eq('edu_modules.status', 'available'),
+    supabase.from('edu_checkpoint_grant').select('participant_id, module_id, granted_at'),
   ])
   if (pErr) throw pErr
   if (gErr) throw gErr
   if (aErr) throw aErr
   if (lErr) throw lErr
+  if (grErr) throw grErr
 
   const lessonIds = new Set(lessons.map(l => l.id))
   const total = lessonIds.size
@@ -223,13 +242,22 @@ export async function getAcademyOverview(courseId) {
     myAttempts.forEach(a => {
       bestByModule[a.module_id] = Math.max(bestByModule[a.module_id] ?? 0, Number(a.score))
     })
-    const passedModules = Object.values(bestByModule).filter(s => s >= 80).length
+    // Same rules as the server: any pass counts, and 3 failures since the last
+    // grant lock the checkpoint.
+    const passedModuleIds = new Set(myAttempts.filter(a => a.passed).map(a => a.module_id))
+    const lockedModuleIds = new Set(Object.keys(bestByModule).filter(id => {
+      if (passedModuleIds.has(id)) return false
+      const since = Math.max(0, ...(grants ?? [])
+        .filter(g => g.participant_id === p.id && g.module_id === id).map(g => Date.parse(g.granted_at)))
+      return myAttempts.filter(a => a.module_id === id && Date.parse(a.attempted_at) > since).length >= 3
+    }))
     return {
       ...p,
       lessonsDone: done,
       lessonsTotal: total,
       pct: total ? Math.round((done / total) * 100) : 0,
-      checkpointsPassed: passedModules,
+      passedModuleIds,
+      lockedModuleIds,
       bestByModule,
     }
   })

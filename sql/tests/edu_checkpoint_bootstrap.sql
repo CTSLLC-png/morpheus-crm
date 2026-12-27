@@ -10,7 +10,7 @@ create table staff_users (id uuid primary key);
 create function current_participant_id() returns uuid language sql security definer set search_path = public as $$ select id from participants where user_id = auth.uid() $$;
 create function current_user_role() returns text language sql security definer set search_path = public as $$ select 'trainer' from staff_users where id = auth.uid() $$;
 create table edu_courses (id uuid primary key, is_published boolean not null);
-create table edu_modules (id uuid primary key, course_id uuid references edu_courses, status text not null);
+create table edu_modules (sort_order int not null default 1, id uuid primary key, course_id uuid references edu_courses, status text not null);
 create table edu_lessons (id uuid primary key, module_id uuid references edu_modules, kind text not null);
 create table edu_checkpoint_questions (id uuid primary key, module_id uuid references edu_modules, sort_order int not null, question text not null, options jsonb not null, correct_index int not null, explanation text);
 create table edu_checkpoint_attempts (id uuid primary key default gen_random_uuid(), participant_id uuid not null, module_id uuid not null, score numeric not null, passed boolean not null default false, answers jsonb, attempted_at timestamptz not null default now());
@@ -25,10 +25,11 @@ create policy "Participants read own attempts" on edu_checkpoint_attempts for se
 create policy "Participants insert own progress" on edu_progress for insert to authenticated with check (participant_id = current_participant_id());
 create policy "Participants read own progress" on edu_progress for select to authenticated using (participant_id = current_participant_id());
 
-insert into participants values ('00000000-0000-0000-0000-0000000000a1','00000000-0000-0000-0000-0000000000b1');
+create table edu_credentials (id uuid primary key default gen_random_uuid(), participant_id uuid, course_id uuid references edu_courses on delete set null, status text not null default 'active');
+insert into participants values ('00000000-0000-0000-0000-0000000000a1','00000000-0000-0000-0000-0000000000b1'),('00000000-0000-0000-0000-0000000000a2','00000000-0000-0000-0000-0000000000b3');
 insert into staff_users values ('00000000-0000-0000-0000-0000000000b2');
 insert into edu_courses values ('00000000-0000-0000-0000-0000000000c1',true),('00000000-0000-0000-0000-0000000000c2',false);
-insert into edu_modules values ('00000000-0000-0000-0000-0000000000d1','00000000-0000-0000-0000-0000000000c1','available'),('00000000-0000-0000-0000-0000000000d2','00000000-0000-0000-0000-0000000000c2','available');
+insert into edu_modules (id, course_id, status) values ('00000000-0000-0000-0000-0000000000d1','00000000-0000-0000-0000-0000000000c1','available'),('00000000-0000-0000-0000-0000000000d2','00000000-0000-0000-0000-0000000000c2','available');
 insert into edu_lessons values ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000d1','lesson'),('00000000-0000-0000-0000-0000000000e2','00000000-0000-0000-0000-0000000000d1','checkpoint');
 insert into edu_checkpoint_questions select ('00000000-0000-0000-0000-00000000010'||i)::uuid,'00000000-0000-0000-0000-0000000000d1',i,'Q'||i,'["a","b","c"]',1,'why' from generate_series(1,5) i;
 insert into edu_checkpoint_questions values ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-0000000000d2',1,'draft','["a","b"]',0,null);
