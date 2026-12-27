@@ -12,7 +12,7 @@ import { verifyUrlFor } from '../lib/site.js'
 import { BARE_BUTTON, Tabs, RadioCard } from '../components/a11y.jsx'
 import {
   listCourses, getCourse, getProgress, markLessonComplete,
-  getCheckpointQuestions, getCheckpointAttempts, submitCheckpointAttempt,
+  getCheckpointQuestions, getCheckpointAttempts, submitCheckpointAttempt, getCheckpointStanding,
   getMyCredentials,
 } from '../lib/edu.js'
 
@@ -271,9 +271,11 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit }) {
   const [result, setResult]       = useState(null)
   const [busy, setBusy]           = useState(false)
   const [error, setError]         = useState(null)
+  const [standing, setStanding]   = useState(null) // { passed, tries_allowed, tries_left }
 
   useEffect(() => {
-    getCheckpointQuestions(moduleId).then(setQuestions).catch(e => setError(e.message))
+    Promise.all([getCheckpointQuestions(moduleId), getCheckpointStanding(moduleId)])
+      .then(([q, s]) => { setStanding(s); setQuestions(q) }).catch(e => setError(e.message))
   }, [moduleId])
 
   if (!questions && error) return <div style={st.error} role="alert">Could not load the checkpoint: {error}</div>
@@ -283,10 +285,15 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit }) {
   async function grade() {
     setBusy(true)
     setError(null)
-    try { setResult(await onSubmit(answers)) } catch (e) { setError(e.message) }
+    try {
+      const r = await onSubmit(answers)
+      setResult(r)
+      setStanding({ passed: r.passed, tries_allowed: r.tries_allowed, tries_left: r.tries_left })
+    } catch (e) { setError(e.message) }
     setBusy(false)
   }
 
+  const closed = !result && (standing.passed || standing.tries_left === 0)
   const answered = Object.keys(answers).length
 
   return (
@@ -297,7 +304,16 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit }) {
         </div>
       )}
 
-      {questions.map((q, qi) => {
+      {!standing.passed && (
+        <div style={{ ...st.banner, background: standing.tries_left ? '#F0F4F8' : '#FAECE7', color: standing.tries_left ? '#33475E' : '#993C1D' }}>
+          {standing.tries_left
+            ? <>Tries left: <b>{standing.tries_left} of {standing.tries_allowed}</b></>
+            : <>You have used all {standing.tries_allowed} tries. Ask your trainer to give you more.</>}
+        </div>
+      )}
+
+      {/* Once closed, the quiz shows only with the result just given. */}
+      {!closed && questions.map((q, qi) => {
         const chosen = answers[q.id]
         const showFeedback = result != null
         const marked = result?.results?.[q.id]
@@ -334,7 +350,7 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit }) {
       })}
 
       {error && <div style={{ ...st.error, marginBottom: '12px' }} role="alert">Not submitted: {error}</div>}
-      {!result ? (
+      {closed ? null : !result ? (
         <button style={{ ...st.btnPrimary, opacity: answered === questions.length && !busy ? 1 : 0.5 }}
           disabled={answered !== questions.length || busy} onClick={grade}>
           {busy ? 'Submitting…' : `Submit checkpoint (${answered}/${questions.length} answered)`}
@@ -343,8 +359,10 @@ function CheckpointQuiz({ moduleId, bestScore, onSubmit }) {
         <div style={{ ...st.banner, background: result.passed ? '#0F6E56' : '#854F0B', color: '#fff' }}>
           {result.passed
             ? <>Passed — <b>{result.score}</b> ({result.correct}/{questions.length} correct). Checkpoint recorded. 🎉</>
-            : <>Score <b>{result.score}</b> ({result.correct}/{questions.length}). 80 needed — review the module and retake. Your best score counts.</>}
-          <button style={{ ...st.btn, marginLeft: 'auto' }} onClick={() => { setResult(null); setAnswers({}) }}>Retake</button>
+            : <>Score <b>{result.score}</b> ({result.correct}/{questions.length}). 80 needed. {standing.tries_left ? 'Review the module before you retake.' : 'That was your last try.'}</>}
+          {!standing.passed && standing.tries_left > 0 && (
+            <button style={{ ...st.btn, marginLeft: 'auto' }} onClick={() => { setResult(null); setAnswers({}) }}>Retake</button>
+          )}
         </div>
       )}
     </div>

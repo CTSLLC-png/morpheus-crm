@@ -5,7 +5,7 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { listCourses, getCourse, getAcademyOverview, getCredentialRegistry, issueCredential, revokeCredential,
-         getCourseQuestionBank } from '../lib/edu.js'
+         getCourseQuestionBank, grantCheckpointTries } from '../lib/edu.js'
 import { generateEduCertificatePDF } from '../lib/educert.js'
 import { SITE_URL } from '../lib/site.js'
 import Markdown from '../lib/markdown.jsx'
@@ -77,6 +77,12 @@ export default function AcademyAdmin({ staffProfileId }) {
     setBusy(null)
   }
 
+  async function handleGrant(row, module) {
+    setBusy(`${row.id}:${module.id}`)
+    try { await grantCheckpointTries(row.id, module.id); await load() } catch (e) { setError(e.message) }
+    setBusy(null)
+  }
+
   async function handleRevoke(cred) {
     if (!window.confirm(`Revoke ${cred.credential_code} (${cred.holder_name})? The public verify page will show it as revoked.`)) return
     try { await revokeCredential(cred.id); await load() } catch (e) { setError(e.message) }
@@ -115,6 +121,9 @@ export default function AcademyAdmin({ staffProfileId }) {
     )
 
   const availableModules = course.modules.filter(m => m.status === 'available')
+  // What a credential requires, as the server checks it (sql/0026).
+  const checkpointModules = availableModules.filter(m => bank.some(b => b.id === m.id))
+  const passedCount = r => checkpointModules.filter(m => r.passedModuleIds.has(m.id)).length
   // Everything on this page is scoped to the selected course, the registry
   // included — otherwise the issued count contradicts the course header.
   const courseRegistry = registry.filter(r => r.course_id === course.id)
@@ -290,7 +299,7 @@ export default function AcademyAdmin({ staffProfileId }) {
                       )
                     })}
                     <td style={{ ...st.tdScore, fontWeight: 600 }}>
-                      {r.checkpointsPassed}/{availableModules.length}
+                      {passedCount(r)}/{checkpointModules.length}
                     </td>
                   </tr>
                 ))}
@@ -332,10 +341,22 @@ export default function AcademyAdmin({ staffProfileId }) {
                       <span style={{ fontFamily: "'DM Mono',monospace", fontSize: '11px', color: pctColor(r.pct), width: '32px' }}>{r.pct}%</span>
                     </div>
                   </td>
-                  <td style={st.td}>{r.checkpointsPassed}/{availableModules.length}</td>
+                  <td style={st.td}>
+                    {passedCount(r)}/{checkpointModules.length}
+                    {checkpointModules.filter(m => r.lockedModuleIds.has(m.id)).map(m => (
+                      <div key={m.id} style={{ marginTop: '6px', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: '11px', color: '#993C1D', marginRight: '8px' }}>M{m.sort_order} locked</span>
+                        <button type="button" style={st.btnGhost} disabled={busy === `${r.id}:${m.id}`}
+                          aria-label={`Give ${r.full_name} 3 more tries at module ${m.sort_order}`}
+                          onClick={() => handleGrant(r, m)}>Give 3 more tries</button>
+                      </div>
+                    ))}
+                  </td>
                   <td style={st.td}>
                     {credentialed.has(r.id)
                       ? <span style={st.certPill}>Issued ✓</span>
+                      : !checkpointModules.length || passedCount(r) < checkpointModules.length
+                      ? <span style={{ fontSize: '11px', color: '#5D768A' }}>{checkpointModules.length ? 'Must pass all checkpoints' : 'No checkpoints yet'}</span>
                       : <button style={{ ...st.btnSm, opacity: busy === r.id ? 0.5 : 1 }} disabled={busy === r.id}
                           onClick={() => handleIssue(r)}>
                           {busy === r.id ? 'Issuing…' : 'Issue credential'}
