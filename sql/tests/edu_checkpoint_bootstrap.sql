@@ -5,11 +5,11 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to anon, authenticated;
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated;
-create table participants (id uuid primary key, user_id uuid);
+create table participants (id uuid primary key, user_id uuid, full_name text default 'Test Learner', cts_id text);
 create table staff_users (id uuid primary key);
 create function current_participant_id() returns uuid language sql security definer set search_path = public as $$ select id from participants where user_id = auth.uid() $$;
 create function current_user_role() returns text language sql security definer set search_path = public as $$ select 'trainer' from staff_users where id = auth.uid() $$;
-create table edu_courses (id uuid primary key, is_published boolean not null);
+create table edu_courses (id uuid primary key, is_published boolean not null, code text, disclaimer text);
 create table edu_modules (sort_order int not null default 1, id uuid primary key, course_id uuid references edu_courses, status text not null);
 create table edu_lessons (id uuid primary key, module_id uuid references edu_modules, kind text not null);
 create table edu_checkpoint_questions (id uuid primary key, module_id uuid references edu_modules, sort_order int not null, question text not null, options jsonb not null, correct_index int not null, explanation text);
@@ -25,7 +25,7 @@ create policy "Participants read own attempts" on edu_checkpoint_attempts for se
 create policy "Participants insert own progress" on edu_progress for insert to authenticated with check (participant_id = current_participant_id());
 create policy "Participants read own progress" on edu_progress for select to authenticated using (participant_id = current_participant_id());
 
-create table edu_credentials (id uuid primary key default gen_random_uuid(), participant_id uuid, course_id uuid references edu_courses on delete set null, status text not null default 'active');
+create table edu_credentials (id uuid primary key default gen_random_uuid(), participant_id uuid, course_id uuid references edu_courses on delete set null, status text not null default 'active', credential_code text, holder_name text, credential_name text, issuer_org text, issued_at timestamptz default now(), expires_at timestamptz);
 insert into participants values ('00000000-0000-0000-0000-0000000000a1','00000000-0000-0000-0000-0000000000b1'),('00000000-0000-0000-0000-0000000000a2','00000000-0000-0000-0000-0000000000b3');
 insert into staff_users values ('00000000-0000-0000-0000-0000000000b2');
 insert into edu_courses values ('00000000-0000-0000-0000-0000000000c1',true),('00000000-0000-0000-0000-0000000000c2',false);

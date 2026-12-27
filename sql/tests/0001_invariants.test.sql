@@ -270,6 +270,10 @@ UPDATE empowercare.regulatory_ref
    SET review_by = CURRENT_DATE + 365
  WHERE days && ARRAY[8,9]::smallint[];
 
+-- Week Two needs the day-3 hard gate passed (sql/0028).
+INSERT INTO empowercare.attempt (enrollment_id, assessment_key, attempt_number, status, pass, pct)
+VALUES ('e2000000-0000-0000-0000-000000000003','d3',1,'SUBMITTED',true,1);
+
 -- 20. with every day-8/9 reference current, a day-8 attempt is allowed
 SELECT lives_ok(
   $$ INSERT INTO empowercare.attempt (enrollment_id, assessment_key, attempt_number, status)

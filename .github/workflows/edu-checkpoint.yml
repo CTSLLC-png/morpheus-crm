@@ -10,7 +10,8 @@ on:
       - 'sql/0026_edu_attempt_limit_and_credential_gate.sql'
       - 'sql/0027_empowercare_attempt_limit_and_credential_gate.sql'
       - 'sql/tests/edu_checkpoint_*.sql'
-      - 'sql/tests/empowercare_limit_integration.sql'
+      - 'sql/0028_empowercare_operations.sql'
+      - 'sql/tests/empowercare_*.sql'
       - '.github/workflows/edu-checkpoint.yml'
   workflow_dispatch:
 permissions:
@@ -41,6 +42,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Grade, lock down and check
         run: |
-          for f in tests/edu_checkpoint_bootstrap 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown tests/edu_checkpoint_integration 0026_edu_attempt_limit_and_credential_gate 0026_edu_attempt_limit_and_credential_gate tests/edu_checkpoint_limit_integration tests/empowercare_limit_integration; do
+          for f in tests/edu_checkpoint_bootstrap 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown tests/edu_checkpoint_integration 0026_edu_attempt_limit_and_credential_gate 0026_edu_attempt_limit_and_credential_gate tests/edu_checkpoint_limit_integration tests/empowercare_limit_integration 0028_empowercare_operations 0028_empowercare_operations tests/empowercare_operations_integration; do
             psql -X -q -v ON_ERROR_STOP=1 -f "sql/$f.sql"
           done

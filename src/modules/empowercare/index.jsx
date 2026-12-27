@@ -1,149 +1,150 @@
 // src/modules/empowercare/index.jsx
 // ── EmpowerCare — Health Insurance Contact Center Specialist ────
-// 40-hour gated specialisation. The rules live in the database
-// (empowercare.assessment drives gating; attempts are immutable once
-// submitted; retention is derived from the funding instrument). This screen
-// surfaces the assessment matrix and roster; it never edits a gate threshold,
-// because changing one applies to future cohorts only and is an admin action.
+// 40-hour gated specialisation. The rules live in the database: gates, tries,
+// pass or fail, and who may be credentialed (sql/0027, sql/0028). This screen
+// sends scores and shows what the database decided; it never edits a gate
+// threshold, because that applies to future cohorts and is an admin action.
 
 import { useEffect, useState } from 'react'
 import { fromModuleSchema } from '../../lib/morpheus.js'
 import { supabase } from '../../lib/supabase.js'
 import { DataState, ModuleHeader, Pill, Table, styles } from '../common/ModuleFrame.jsx'
+import { EnrollCard, LearnerCard } from './Learners.jsx'
+import { btn, field, when } from './ui.js'
 
-const SCHEMA = 'empowercare'
-
-function gateTone(isGate) { return isGate ? 'warn' : 'neutral' }
+const REF_TONE = { STALE: 'bad', REVIEW_DUE: 'warn', CURRENT: 'good' }
 
 export default function EmpowerCareModule() {
   const [assessments, setAssessments] = useState({ loading: true })
-  const [enrollments, setEnrollments] = useState({ loading: true })
-  const [standings, setStandings] = useState([]) // per enrollment and assessment, once attempted
-  const [busy, setBusy] = useState(null)
-  const [error, setError] = useState(null)
+  const [roster, setRoster] = useState({ loading: true })
+  const [message, setMessage] = useState(null) // { tone: 'good' | 'bad', text }
+  const [busy, setBusy] = useState(false)
 
-  // Passes and tries are worked out in the database (sql/0027), so the screen
-  // cannot disagree with what it enforces.
-  async function loadStandings() {
-    const { data, error: e } = await supabase.rpc('ec_attempt_standings')
-    if (e) setError(e.message)
-    else setStandings(data ?? [])
-  }
-
-  async function giveTries(enrollmentId, key) {
-    setBusy(`${enrollmentId}:${key}`)
-    setError(null)
-    const { error: e } = await supabase.rpc('ec_grant_attempts', { p_enrollment_id: enrollmentId, p_assessment_key: key })
-    if (e) setError(e.message)
-    else await loadStandings()
-    setBusy(null)
+  async function loadRoster() {
+    const { data, error } = await supabase.rpc('ec_roster')
+    setRoster(error ? { loading: false, error } : { loading: false, data })
   }
 
   useEffect(() => {
-    fromModuleSchema(SCHEMA, 'assessment', q => q.order('sort_order', { ascending: true }))
+    fromModuleSchema('empowercare', 'assessment', q => q.order('sort_order', { ascending: true }))
       .then(r => setAssessments({ loading: false, ...r }))
-    fromModuleSchema(SCHEMA, 'enrollment', q => q.order('enrolled_at', { ascending: false }).limit(50))
-      .then(r => setEnrollments({ loading: false, ...r }))
-    loadStandings()
+    loadRoster()
   }, [])
 
-  const gateCount = (assessments.data ?? []).filter(a => a.is_gate).length
-  const totalItems = (assessments.data ?? []).reduce((n, a) => n + (a.item_count ?? 0), 0)
+  /** Run one database action, show the outcome, reload. Resolves true on success. */
+  async function act(fn, args, done) {
+    setBusy(true)
+    setMessage(null)
+    const { data, error } = await supabase.rpc(fn, args)
+    const refused = error?.message ?? data?.blocked
+    setMessage(refused ? { tone: 'bad', text: refused } : { tone: 'good', text: typeof done === 'function' ? done(data) : done })
+    await loadRoster()
+    setBusy(false)
+    return !refused
+  }
+
+  const list = assessments.data ?? []
+  const refs = roster.data?.references ?? []
+  const blocking = refs.filter(r => r.status === 'STALE' && r.days.some(d => d === 8 || d === 9))
 
   return (
     <div>
       <ModuleHeader
         title="EmpowerCare"
         subtitle="Health Insurance Contact Center Specialist — 40-hour gated specialisation"
-        right={
-          assessments.data && (
-            <div style={{ display:'flex', gap:'8px' }}>
-              <Pill tone="info">{assessments.data.length} assessments</Pill>
-              <Pill tone="warn">{gateCount} gates</Pill>
-              <Pill tone="neutral">{totalItems} items</Pill>
-            </div>
-          )
-        }
+        right={assessments.data && (
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <Pill tone="info">{list.length} assessments</Pill>
+            <Pill tone="warn">{list.filter(a => a.is_gate).length} gates</Pill>
+            <Pill tone="neutral">{list.reduce((n, a) => n + (a.item_count ?? 0), 0)} items</Pill>
+          </div>
+        )}
       />
 
-      <div style={{ marginBottom:'12px', fontSize:'13px', color:'#5B6B7F' }}>
-        Assessment matrix — thresholds and gates are configuration. Editing one
-        applies to <em>future</em> cohorts only; a learner who is stuck goes to
-        remediation, never to a lowered threshold.
+      <div role="status" aria-live="polite">
+        {message && (
+          <div style={{ ...(message.tone === 'bad' ? styles.error : { ...styles.notice, background: '#E1F5EE', borderColor: '#B7E3D3', color: '#0F6E56' }), marginBottom: '14px' }}>
+            {message.text}
+          </div>
+        )}
       </div>
 
-      <DataState
-        {...assessments}
-        schema={SCHEMA}
-        rows={assessments.data}
-        empty="No assessments configured."
-      >
+      {blocking.length > 0 && (
+        <div style={{ ...styles.notice, marginBottom: '14px' }}>
+          <strong>Days 8 and 9 are closed to every learner.</strong>{' '}
+          {blocking.map(r => `${r.id} (${r.topic})`).join(' and ')} {blocking.length > 1 ? 'are' : 'is'} past the review date.
+          Check the current published version, then confirm under Regulatory references below.
+        </div>
+      )}
+
+      <ModuleHeader title="Learners" subtitle="Record scores and hours. A credential needs a pass on every assessment." />
+      <DataState {...roster} schema="empowercare" rows={roster.data ? [1] : null}>
+        <EnrollCard data={roster.data} busy={busy} act={act} />
+        {(roster.data?.enrollments ?? []).length === 0
+          ? <div style={{ ...styles.card, ...styles.pad }}>No learner has been enrolled in EmpowerCare yet.</div>
+          : roster.data.enrollments.map(e => <LearnerCard key={e.id} learner={e} assessments={list} busy={busy} act={act} />)}
+
+        <div style={{ height: '26px' }} />
+        <ModuleHeader title="Regulatory references" subtitle="Each is good for one year after someone checks it against the published source." />
         <Table
-          columns={['Day', 'Assessment', 'Instrument', 'Items', 'Threshold', 'Gate', 'Tries']}
-          rows={assessments.data ?? []}
-          keyOf={a => a.key}
-          renderRow={a => (
-            <>
-              <td style={{ ...styles.td, fontFamily:'monospace', color:'#5B6B7F' }}>{a.day ?? '—'}</td>
-              <td style={{ ...styles.td, fontWeight:500 }}>{a.name}</td>
-              <td style={{ ...styles.td, color:'#5B6B7F' }}>{a.instrument ?? '—'}</td>
-              <td style={styles.td}>{a.item_count ?? '—'}</td>
-              <td style={{ ...styles.td, fontFamily:'monospace' }}>{a.threshold ?? '—'}</td>
-              <td style={styles.td}>
-                {a.is_gate
-                  ? <Pill tone={gateTone(true)}>{a.gate_type ?? 'GATE'}</Pill>
-                  : <span style={{ color:'#9AA8B8', fontSize:'12px' }}>—</span>}
-              </td>
-              <td style={styles.td}>{a.remediation_limit == null ? '—' : a.remediation_limit + 1}</td>
-            </>
-          )}
+          columns={['Reference', 'Source', 'Days', 'Last checked', 'Review by', '']}
+          rows={refs}
+          keyOf={r => r.id}
+          renderRow={r => <ReferenceRow r={r} busy={busy} act={act} />}
         />
       </DataState>
 
-      <div style={{ height:'26px' }} />
-      <ModuleHeader title="Enrollments" subtitle="Learners currently moving through the program. A credential needs a pass on every assessment." />
-      {error && <div style={{ ...styles.error, marginBottom:'12px' }} role="alert">{error}</div>}
-      <DataState
-        {...enrollments}
-        schema={SCHEMA}
-        rows={enrollments.data}
-        empty="No learner has been enrolled in EmpowerCare yet. The program rules are configured and ready — the first cohort is the next step."
-      >
+      <div style={{ height: '26px' }} />
+      <ModuleHeader title="Assessment matrix" subtitle="Thresholds and gates are configuration. A learner who is stuck goes to remediation, never to a lowered threshold." />
+      <DataState {...assessments} schema="empowercare" rows={assessments.data} empty="No assessments configured.">
         <Table
-          columns={['Enrollment', 'State', 'Passed', 'Curriculum', 'Enrolled', 'Completed', 'Retain until']}
-          rows={enrollments.data ?? []}
-          keyOf={e => e.id}
-          renderRow={e => (
+          columns={['Day', 'Assessment', 'Instrument', 'Items', 'Pass rule', 'Gate', 'Tries']}
+          rows={list}
+          keyOf={a => a.key}
+          renderRow={a => (
             <>
-              <td style={{ ...styles.td, fontFamily:'monospace', fontSize:'11px', color:'#5B6B7F' }}>
-                {String(e.id).slice(0, 8)}
-              </td>
-              <td style={styles.td}><Pill tone="info">{e.state}</Pill></td>
-              <td style={styles.td}>
-                {standings.filter(s => s.enrollment_id === e.id && s.passed).length}/{assessments.data?.length ?? '—'}
-                {standings.filter(s => s.enrollment_id === e.id && s.locked).map(s => {
-                  const name = assessments.data?.find(a => a.key === s.assessment_key)?.name ?? s.assessment_key
-                  return (
-                    <div key={s.assessment_key} style={{ marginTop:'6px' }}>
-                      <Pill tone="bad">{name}: no tries left</Pill>{' '}
-                      <button type="button" disabled={busy === `${e.id}:${s.assessment_key}`}
-                        aria-label={`Give 3 more tries at ${name}`}
-                        style={{ padding:'4px 10px', border:'1px solid #CBD8E6', borderRadius:'7px', background:'#fff', color:'#0D1B2A', fontSize:'11px', cursor:'pointer' }}
-                        onClick={() => giveTries(e.id, s.assessment_key)}>Give 3 more tries</button>
-                    </div>
-                  )
-                })}
-              </td>
-              <td style={styles.td}>{e.curriculum_version ?? '—'}</td>
-              <td style={styles.td}>{e.enrolled_at?.slice(0, 10) ?? '—'}</td>
-              <td style={styles.td}>{e.completed_at?.slice(0, 10) ?? '—'}</td>
-              <td style={{ ...styles.td, fontFamily:'monospace', color:'#5B6B7F' }}>
-                {e.retain_until ?? '—'}
-              </td>
+              <td style={{ ...styles.td, fontFamily: 'monospace', color: '#5B6B7F' }}>{a.day}</td>
+              <td style={{ ...styles.td, fontWeight: 500 }}>{a.name}</td>
+              <td style={{ ...styles.td, color: '#5B6B7F' }}>{a.instrument}</td>
+              <td style={styles.td}>{a.item_count}</td>
+              <td style={styles.td}>{a.rule}</td>
+              <td style={styles.td}>{a.is_gate ? <Pill tone="warn">{a.gate_type}</Pill> : '—'}</td>
+              <td style={styles.td}>{a.remediation_limit + 1}</td>
             </>
           )}
         />
       </DataState>
     </div>
+  )
+}
+
+function ReferenceRow({ r, busy, act }) {
+  const [open, setOpen] = useState(false)
+  const [note, setNote] = useState('')
+  return (
+    <>
+      <td style={styles.td}><strong style={{ fontWeight: 500 }}>{r.id}</strong> {r.topic}</td>
+      <td style={{ ...styles.td, color: '#5B6B7F' }}>{r.source}</td>
+      <td style={styles.td}>{r.days.join(', ')}</td>
+      <td style={styles.td}>{when(r.last_verified)}</td>
+      <td style={styles.td}>{when(r.review_by)}{' '}<Pill tone={REF_TONE[r.status]}>{r.status.replace('_', ' ')}</Pill></td>
+      <td style={styles.td}>
+        {!open
+          ? <button type="button" style={btn} aria-label={`Confirm ${r.id} as checked`} onClick={() => setOpen(true)}>I checked this</button>
+          : (
+            <form onSubmit={async ev => {
+              ev.preventDefault()
+              if (await act('ec_confirm_reference', { p_id: r.id, p_note: note }, `${r.id} confirmed for one year.`)) { setOpen(false); setNote('') }
+            }}>
+              <label style={{ fontSize: '11px', color: '#5B6B7F' }}>
+                Version checked, and what changed
+                <textarea required minLength={10} rows={3} value={note} onChange={ev => setNote(ev.target.value)} style={{ ...field, width: '190px', display: 'block', margin: '4px 0 6px' }} />
+              </label>
+              <button type="submit" style={btn} disabled={busy}>Confirm</button>{' '}
+              <button type="button" style={btn} onClick={() => setOpen(false)}>Cancel</button>
+            </form>
+          )}
+      </td>
+    </>
   )
 }

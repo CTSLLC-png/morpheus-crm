@@ -109,22 +109,6 @@ create trigger trg_credential_requires_passes before insert or update on empower
   for each row execute function empowercare.credential_requires_passes();
 
 -- ── Called by the EmpowerCare screen ──────────────────────────
-create or replace function public.ec_attempt_standings()
-returns table (enrollment_id uuid, assessment_key text, passed boolean, tries_used integer, tries_allowed integer, locked boolean)
-language sql stable security definer set search_path = empowercare, pg_temp as $$
-  select e.id, a.key, s.passed, s.tries_used, s.tries_allowed,
-         -- Out of tries, with no attempt still being scored.
-         not s.passed and s.tries_used >= s.tries_allowed and not exists (
-           select 1 from empowercare.attempt t where t.enrollment_id = e.id
-              and t.assessment_key = a.key and t.status = 'OPEN')
-  from empowercare.enrollment e
-  cross join empowercare.assessment a
-  cross join lateral empowercare.attempt_standing(e.id, a.key) s
-  where empowercare.is_staff() and s.tries_used > 0;
-$$;
-revoke all on function public.ec_attempt_standings() from public, anon;
-grant execute on function public.ec_attempt_standings() to authenticated;
-
 create or replace function public.ec_grant_attempts(p_enrollment_id uuid, p_assessment_key text)
 returns void
 language plpgsql security definer set search_path = empowercare, pg_temp as $$
