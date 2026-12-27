@@ -1,13 +1,16 @@
-name: Academy checkpoint grading
+name: Academy and EmpowerCare grading rules
 # Checks in a disposable Postgres that learners cannot read the answer key or
-# write their own scores, and that grading is right.
+# write their own scores, that grading is right, and that try limits and
+# credential rules hold in both the Academy and EmpowerCare.
 on:
   pull_request:
     paths:
       - 'sql/0024_edu_checkpoint_grading.sql'
       - 'sql/0025_edu_checkpoint_lockdown.sql'
       - 'sql/0026_edu_attempt_limit_and_credential_gate.sql'
+      - 'sql/0027_empowercare_attempt_limit_and_credential_gate.sql'
       - 'sql/tests/edu_checkpoint_*.sql'
+      - 'sql/tests/empowercare_limit_integration.sql'
       - '.github/workflows/edu-checkpoint.yml'
   workflow_dispatch:
 permissions:
@@ -38,6 +41,6 @@ jobs:
       - uses: actions/checkout@v4
       - name: Grade, lock down and check
         run: |
-          for f in tests/edu_checkpoint_bootstrap 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown tests/edu_checkpoint_integration 0026_edu_attempt_limit_and_credential_gate 0026_edu_attempt_limit_and_credential_gate tests/edu_checkpoint_limit_integration; do
+          for f in tests/edu_checkpoint_bootstrap 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown 0024_edu_checkpoint_grading 0025_edu_checkpoint_lockdown tests/edu_checkpoint_integration 0026_edu_attempt_limit_and_credential_gate 0026_edu_attempt_limit_and_credential_gate tests/edu_checkpoint_limit_integration tests/empowercare_limit_integration; do
             psql -X -q -v ON_ERROR_STOP=1 -f "sql/$f.sql"
           done
