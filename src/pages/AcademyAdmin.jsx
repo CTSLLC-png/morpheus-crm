@@ -3,11 +3,12 @@
 // Cohort-wide course progress, checkpoint results, and the
 // EDU.REGISTRY credential registry with issue/revoke controls.
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { listCourses, getCourse, getAcademyOverview, getCredentialRegistry, issueCredential, revokeCredential,
          getCourseQuestionBank } from '../lib/edu.js'
 import { generateEduCertificatePDF } from '../lib/educert.js'
 import { SITE_URL } from '../lib/site.js'
+import Markdown from '../lib/markdown.jsx'
 import { BARE_BUTTON, Tabs, TabPanel } from '../components/a11y.jsx'
 
 function pctColor(p) { return p >= 80 ? '#0F6E56' : p >= 40 ? '#854F0B' : '#5D768A' }
@@ -29,6 +30,7 @@ export default function AcademyAdmin({ staffProfileId }) {
   const [bank, setBank]         = useState([])
   const [tab, setTab]           = useState('curriculum') // curriculum | questions | matrix | progress | registry
   const [openModule, setOpenModule] = useState(null)
+  const [openLesson, setOpenLesson] = useState(null) // lesson id being read, or null
   const [busy, setBusy]         = useState(null)
   const [error, setError]       = useState(null)
 
@@ -55,7 +57,7 @@ export default function AcademyAdmin({ staffProfileId }) {
       setBank(qb)
     } catch (e) { setError(e.message) }
   }
-  useEffect(() => { setCourse(null); setOpenModule(null); load() }, [code])
+  useEffect(() => { setCourse(null); setOpenModule(null); setOpenLesson(null); load() }, [code])
 
   async function handleIssue(row) {
     if (!course) return
@@ -119,6 +121,25 @@ export default function AcademyAdmin({ staffProfileId }) {
   const credentialed = new Set(courseRegistry.filter(r => r.status === 'active').map(r => r.participant_id))
   const totalLessons = course.modules.reduce((n, m) => n + (m.edu_lessons?.length ?? 0), 0)
   const totalQuestions = bank.reduce((n, m) => n + m.questions.length, 0)
+
+  // Flat reading order, so Previous/Next carries on across modules.
+  const reading = course.modules.flatMap(m => (m.edu_lessons ?? []).map(lesson => ({ module: m, lesson })))
+  const at = reading.findIndex(x => x.lesson.id === openLesson)
+  if (at >= 0) {
+    const { module, lesson } = reading[at]
+    return (
+      <LessonReader
+        key={lesson.id}
+        module={module}
+        lesson={lesson}
+        questions={bank.find(b => b.id === module.id)?.questions ?? []}
+        prev={reading[at - 1]}
+        next={reading[at + 1]}
+        onOpen={x => { setOpenModule(x.module.id); setOpenLesson(x.lesson.id) }}
+        onBack={() => setOpenLesson(null)}
+      />
+    )
+  }
 
   return (
     <div>
@@ -191,13 +212,16 @@ export default function AcademyAdmin({ staffProfileId }) {
                   <div id={`module-panel-${m.id}`} style={st.lessonList}>
                     {lessons.length === 0 && <div style={st.emptyRow}>No lessons in this module.</div>}
                     {lessons.map(l => (
-                      <div key={l.id} style={st.lessonRow}>
+                      <button key={l.id} type="button"
+                        style={{ ...BARE_BUTTON, ...st.lessonRow, width: '100%', cursor: 'pointer' }}
+                        onClick={() => setOpenLesson(l.id)}>
                         <span style={st.lessonNum}>{m.sort_order}.{l.sort_order}</span>
                         <span style={{ flex: 1 }}>{l.title}</span>
                         <span style={st.kindPill}>{l.kind ?? 'lesson'}</span>
                         <span style={st.lessonMeta}>{l.duration_minutes ? `${l.duration_minutes} min` : '—'}</span>
                         <span style={st.lessonMeta}>{l.content_md ? `${l.content_md.length.toLocaleString()} chars` : 'no content'}</span>
-                      </div>
+                        <span aria-hidden="true" style={st.chevron}>▸</span>
+                      </button>
                     ))}
                   </div>
                 )}
@@ -229,23 +253,7 @@ export default function AcademyAdmin({ staffProfileId }) {
               </button>
               {openModule === `q${m.id}` && (
                 <div id={`qbank-panel-${m.id}`} style={st.lessonList}>
-                  {m.questions.map((q, qi) => {
-                    const opts = Array.isArray(q.options) ? q.options : []
-                    return (
-                      <div key={q.id} style={st.questionBlock}>
-                        <div style={st.questionText}><b>Q{qi + 1}.</b> {q.question}</div>
-                        <ol style={st.optionList}>
-                          {opts.map((o, oi) => (
-                            <li key={oi} style={{ ...st.option, ...(oi === q.correct_index ? st.optionCorrect : {}) }}>
-                              {typeof o === 'string' ? o : (o?.text ?? JSON.stringify(o))}
-                              {oi === q.correct_index && <span style={st.correctTag}>correct</span>}
-                            </li>
-                          ))}
-                        </ol>
-                        {q.explanation && <div style={st.explanation}>{q.explanation}</div>}
-                      </div>
-                    )
-                  })}
+                  <QuestionList questions={m.questions} />
                 </div>
               )}
             </div>
@@ -389,6 +397,69 @@ export default function AcademyAdmin({ staffProfileId }) {
   )
 }
 
+// ── Staff lesson reader ───────────────────────────────────────
+// Read-only: staff have no participant record, so nothing here writes
+// progress or checkpoint attempts.
+function LessonReader({ module, lesson, questions, prev, next, onOpen, onBack }) {
+  const heading = useRef(null)
+  // The control that opened this has unmounted; move focus (and scroll) here.
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+    heading.current?.scrollIntoView({ block: 'center' })
+  }, [])
+  const isCheckpoint = lesson.kind === 'checkpoint'
+
+  return (
+    <div style={{ maxWidth: '760px' }}>
+      <div style={st.readerBar}>
+        <button type="button" style={st.btnGhost} onClick={onBack}>← Curriculum</button>
+        <span style={st.moduleMeta}>Module {module.sort_order} · {module.title}</span>
+      </div>
+      <div style={st.readerCard}>
+        <span style={st.kindPill}>{lesson.kind ?? 'lesson'}</span>
+        {lesson.duration_minutes ? <span style={{ ...st.moduleMeta, marginLeft: '10px' }}>{lesson.duration_minutes} min</span> : null}
+        <h1 ref={heading} tabIndex={-1} style={st.readerTitle}>{module.sort_order}.{lesson.sort_order} {lesson.title}</h1>
+        {lesson.content_md
+          ? <Markdown text={lesson.content_md} />
+          : <div style={st.emptyRow}>This lesson has no content yet.</div>}
+        {isCheckpoint && (
+          <div style={{ marginTop: '14px' }}>
+            <div style={st.note}>Staff answer key. Learners take this as a scored quiz.</div>
+            {questions.length
+              ? <QuestionList questions={questions} />
+              : <div style={st.emptyRow}>No checkpoint questions found.</div>}
+          </div>
+        )}
+        <div style={st.readerNav}>
+          <button type="button" style={{ ...st.btnGhost, opacity: prev ? 1 : 0.5 }} disabled={!prev} onClick={() => onOpen(prev)}>← Previous</button>
+          <button type="button" style={{ ...st.btnSm, opacity: next ? 1 : 0.5 }} disabled={!next} onClick={() => onOpen(next)}>Next →</button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** Checkpoint questions with the answer key. Staff-only. */
+function QuestionList({ questions }) {
+  return questions.map((q, qi) => {
+    const opts = Array.isArray(q.options) ? q.options : []
+    return (
+      <div key={q.id} style={st.questionBlock}>
+        <div style={st.questionText}><b>Q{qi + 1}.</b> {q.question}</div>
+        <ol style={st.optionList}>
+          {opts.map((o, oi) => (
+            <li key={oi} style={{ ...st.option, ...(oi === q.correct_index ? st.optionCorrect : {}) }}>
+              {typeof o === 'string' ? o : (o?.text ?? JSON.stringify(o))}
+              {oi === q.correct_index && <span style={st.correctTag}>correct</span>}
+            </li>
+          ))}
+        </ol>
+        {q.explanation && <div style={st.explanation}>{q.explanation}</div>}
+      </div>
+    )
+  })
+}
+
 const st = {
   loading: { padding: '40px', color: '#5D768A', fontSize: '13px' },
   error:   { background: '#FAECE7', color: '#993C1D', borderRadius: '10px', padding: '14px 16px', fontSize: '13px' },
@@ -431,6 +502,13 @@ const st = {
   lessonNum: { fontFamily: "'DM Mono',monospace", fontSize: '10.5px', color: '#5D768A', minWidth: '28px' },
   lessonMeta:{ fontSize: '10.5px', color: '#5D768A', minWidth: '70px', textAlign: 'right' },
   kindPill:  { fontSize: '9.5px', fontWeight: 600, padding: '2px 8px', borderRadius: '10px', background: '#EEF2F7', color: '#4A6080', textTransform: 'uppercase', letterSpacing: '0.04em' },
+
+  // lesson reader
+  readerBar: { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '14px' },
+  readerCard:{ background: '#fff', border: '1px solid #CBD8E6', borderRadius: '16px', padding: '24px' },
+  readerTitle:{ fontSize: '20px', fontWeight: 600, color: '#0D1B2A', margin: '10px 0 14px', outline: 'none' },
+  readerNav: { display: 'flex', gap: '8px', marginTop: '20px', paddingTop: '16px', borderTop: '1px solid #F0F4F8' },
+  btnGhost:  { padding: '5px 12px', border: '1px solid #CBD8E6', borderRadius: '7px', background: '#fff', color: '#0D1B2A', fontSize: '11px', fontWeight: 500, cursor: 'pointer', fontFamily: "'DM Sans',sans-serif" },
 
   questionBlock:{ padding: '12px 16px 14px 50px', borderBottom: '1px solid #F4F7FA' },
   questionText: { fontSize: '13px', color: '#0D1B2A', lineHeight: 1.5, marginBottom: '7px' },
