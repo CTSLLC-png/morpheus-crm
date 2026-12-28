@@ -1,0 +1,141 @@
+{
+ "title": "Who Drew the Line? Part 2: The Paper Trail",
+ "studioProjectId": "181aff5f-a71c-4b06-8b74-96fa3a5d4ca1",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: National Park Service; Encyclopedia Virginia (acts of 1691 and 1705); New-York Historical (act of 1662).",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/ship.jpg",
+   "move": "right",
+   "vo": "1619. The first documented Africans arrive in English Virginia. The rules about their status are not yet settled.",
+   "thumbnail": true,
+   "say": "sixteen nineteen. The first documented Africans arrive in English Virginia. The rules about their status are not yet settled."
+  },
+  {
+   "kind": "compare",
+   "vo": "1640. Three servants run away together, and are caught. The two White men get extra years. John Punch, a Black man, is sentenced to serve for life.",
+   "eyebrow": "1640 · Same escape, two sentences",
+   "left": {
+    "label": "Two White servants",
+    "items": [
+     "Extra years of service"
+    ]
+   },
+   "right": {
+    "label": "John Punch",
+    "items": [
+     "Service for life"
+    ]
+   },
+   "say": "sixteen forty. Three servants run away together, and are caught. The two White men get extra years. John Punch, a Black man, is sentenced to serve for life."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/mother.jpg",
+   "move": "in",
+   "vo": "1662. Virginia rules that a child is enslaved or free according to the mother. Slavery is now inherited.",
+   "say": "sixteen sixty-two. Virginia rules that a child is enslaved or free according to the mother. Slavery is now inherited."
+  },
+  {
+   "kind": "compare",
+   "vo": "1691. Marry across the line, and the White spouse can be banished. 1705. Virginia gathers its slave laws into one sweeping code.",
+   "eyebrow": "Virginia tightens the law",
+   "left": {
+    "label": "1691",
+    "items": [
+     "Interracial marriage punished",
+     "White spouse banished"
+    ]
+   },
+   "right": {
+    "label": "1705",
+    "items": [
+     "Slave laws combined",
+     "One sweeping code"
+    ]
+   },
+   "say": "sixteen ninety-one. Marry across the line, and the White spouse can be banished. seventeen oh five. Virginia gathers its slave laws into one sweeping code."
+  },
+  {
+   "kind": "quote",
+   "vo": "1790. The new United States opens citizenship by naturalization, but only to a “free white person.”",
+   "quote": "free white person",
+   "by": "Naturalization Act, 1790",
+   "say": "seventeen ninety. The new United States opens citizenship by naturalization, but only to a “free white person.”"
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/court.jpg",
+   "move": "in",
+   "vo": "1857. In Dred Scott, the Supreme Court says Black Americans cannot be citizens, enslaved or free.",
+   "say": "eighteen fifty-seven. In Dred Scott, the Supreme Court says Black Americans cannot be citizens, enslaved or free."
+  },
+  {
+   "kind": "steps",
+   "vo": "After the Civil War, the 13th Amendment abolishes slavery, except as punishment for crime. The 14th promises citizenship and equal protection. Then, in 1896, Plessy versus Ferguson allows segregation anyway.",
+   "eyebrow": "Forward, then back",
+   "steps": [
+    "1865: slavery abolished, with an exception",
+    "1868: citizenship and equal protection",
+    "1896: segregation allowed"
+   ],
+   "say": "After the Civil War, the 13th Amendment abolishes slavery, except as punishment for crime. The 14th promises citizenship and equal protection. Then, in eighteen ninety-six, Plessy versus Ferguson allows segregation anyway."
+  },
+  {
+   "kind": "steps",
+   "vo": "1924. Virginia tightens its definition of White. 1964. The Civil Rights Act outlaws major forms of discrimination.",
+   "eyebrow": "The twentieth century",
+   "steps": [
+    "1924: Virginia’s Racial Integrity Act",
+    "1964: the Civil Rights Act"
+   ],
+   "say": "nineteen twenty-four. Virginia tightens its definition of White. nineteen sixty-four. The Civil Rights Act outlaws major forms of discrimination."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/loving.jpg",
+   "move": "in",
+   "vo": "1967. Loving versus Virginia strikes down the bans on interracial marriage.",
+   "say": "nineteen sixty-seven. Luving versus Virginia strikes down the bans on interracial marriage."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/timeline.jpg",
+   "move": "still",
+   "vo": "From John Punch to the Lovings: three hundred and twenty-seven years.",
+   "say": "From John Punch to the Luvings: three hundred and twenty-seven years."
+  },
+  {
+   "kind": "endcard",
+   "vo": "But one night in 1676 deserves a closer look.",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: Jamestown Burns",
+   "cta": "Part 2 of 8",
+   "say": "But one night in sixteen seventy-six deserves a closer look."
+  }
+ ]
+}

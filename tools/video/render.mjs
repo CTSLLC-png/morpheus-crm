@@ -58,7 +58,7 @@ const voiced = script.scenes.map((s, i) => {
   const { model, speaker } = parseVoice(s.voice ?? script.voice)
   const args = ['-m', 'piper', '-m', `voices/${model}.onnx`, '--length-scale', String(s.lengthScale ?? script.lengthScale ?? 1), '-f', wav]
   if (speaker != null) args.push('--speaker', String(speaker))
-  execFileSync('python3', args, { input: s.vo, stdio: ['pipe', 'ignore', 'ignore'] })
+  execFileSync('python3', args, { input: s.say ?? s.vo, stdio: ['pipe', 'ignore', 'ignore'] })
   const secs = wavSeconds(wav)
   console.log(`  voice ${i + 1}/${script.scenes.length}  ${secs.toFixed(1)}s  ${s.kind}${s.speaker ? ' · ' + s.speaker : ''}`)
   return { wav, secs }

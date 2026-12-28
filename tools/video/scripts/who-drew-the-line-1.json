@@ -1,0 +1,103 @@
+{
+ "title": "Who Drew the Line? Part 1: Who Drew the Line?",
+ "studioProjectId": "575e69f5-e8ea-4637-9895-a86f53a13634",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: National Park Service, “The Question of Race.”",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/pen.jpg",
+   "move": "in",
+   "vo": "People have always looked different from one another. But a line that says who can own land, who can vote, and who can be owned? Somebody had to draw that.",
+   "thumbnail": true,
+   "say": "People have always looked different from one another. But a line that says who can own land, who can vote, and who can be owned? Somebody had to draw that."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/colonies.jpg",
+   "move": "in",
+   "vo": "In America, the drawing started more than a century before there was a United States. And no single person did it.",
+   "say": "In America, the drawing started more than a century before there was a United States. And no single person did it."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/assembly.jpg",
+   "move": "in",
+   "vo": "Colonial lawmakers wrote it down. They passed laws deciding who was enslaved, who was free, and whose children inherited which.",
+   "say": "Colonial lawmakers wrote it down. They passed laws deciding who was enslaved, who was free, and whose children inherited which."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/ledger.jpg",
+   "move": "out",
+   "vo": "Wealthy planters profited from it. Labor that never ended, and passed from mother to child, was worth a fortune to the people who claimed it.",
+   "say": "Wealthy planters profited from it. Labor that never ended, and passed from mother to child, was worth a fortune to the people who claimed it."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/ranks.jpg",
+   "move": "right",
+   "vo": "In the 1700s, European scholars sorted humanity into ranked types and called it science. It gave an existing system a respectable excuse.",
+   "say": "In the seventeen hundreds, European scholars sorted humanity into ranked types and called it science. It gave an existing system a respectable excuse."
+  },
+  {
+   "kind": "steps",
+   "vo": "Then legislatures, courts, and government offices kept it running, for generations.",
+   "eyebrow": "Who kept it going",
+   "headline": "A system, not a mood",
+   "steps": [
+    "Legislatures wrote it",
+    "Courts upheld it",
+    "Government offices enforced it"
+   ],
+   "say": "Then legislatures, courts, and government offices kept it running, for generations."
+  },
+  {
+   "kind": "stat",
+   "vo": "England's colonies weren't alone. Spanish territories had their own ladder, with more than forty categories.",
+   "eyebrow": "Spanish America",
+   "value": "40+",
+   "label": "racial categories",
+   "note": "The “sistema de castas”",
+   "say": "England's colonies weren't alone. Spanish territories had their own ladder, with more than forty categories."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/trail.jpg",
+   "move": "out",
+   "vo": "So this was more than personal prejudice. It was policy. And policy leaves a paper trail.",
+   "say": "So this was more than personal prejudice. It was policy. And policy leaves a paper trail."
+  },
+  {
+   "kind": "endcard",
+   "vo": "Next time, we follow it.",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: The Paper Trail",
+   "cta": "Part 1 of 8",
+   "say": "Next time, we follow it."
+  }
+ ]
+}
