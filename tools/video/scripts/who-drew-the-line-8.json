@@ -1,0 +1,101 @@
+{
+ "title": "Who Drew the Line? Part 8: What We Inherited",
+ "studioProjectId": "7d4edef3-d8a9-42de-94e4-3dfba42f9356",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources are listed at the end of Parts 1 to 7.",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/pages.jpg",
+   "move": "left",
+   "vo": "The slave codes are gone. The marriage bans are gone. The “Whites only” signs came down. So why does the line still feel familiar?",
+   "say": "The slave codes are gone. The marriage bans are gone. The “Whites only” signs came down. So why does the line still feel familiar?"
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/street.jpg",
+   "move": "in",
+   "vo": "Because laws teach habits. They shaped where people lived, who they met, and whom they learned to fear.",
+   "say": "Because laws teach habits. They shaped where people lived, who they met, and whom they learned to fear."
+  },
+  {
+   "kind": "title",
+   "vo": "They left stereotypes that people picked up without ever choosing them. They left distrust, some of it earned.",
+   "headline": "Habits outlive laws",
+   "sub": "Stereotypes. Distrust.",
+   "say": "They left stereotypes that people picked up without ever choosing them. They left distrust, some of it earned."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/clock.jpg",
+   "move": "in",
+   "vo": "And they left working people, Black and White, often seeing each other as rivals, even with the same bills on the kitchen table.",
+   "say": "And they left working people, Black and White, often seeing each other as rivals, even with the same bills on the kitchen table."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/recap.jpg",
+   "move": "still",
+   "vo": "We followed the paper trail. A courtroom. A fire. A fraction that kept moving. A box on a form. Each time, people made a decision.",
+   "say": "We followed the paper trail. A courtroom. A fire. A fraction that kept moving. A box on a form. Each time, people made a decision."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/family.jpg",
+   "move": "in",
+   "vo": "Knowing this does not mean blaming every White person alive today. No one living wrote those codes.",
+   "say": "Knowing this does not mean blaming every White person alive today. No one living wrote those codes."
+  },
+  {
+   "kind": "steps",
+   "vo": "It does mean being honest about who built the system, who gained, who paid, and what remains. People will disagree about what to do next. They can still start from the same facts.",
+   "eyebrow": "Start from the same facts",
+   "steps": [
+    "Who built it",
+    "Who gained",
+    "Who paid",
+    "What remains"
+   ],
+   "say": "It does mean being honest about who built the system, who gained, who paid, and what remains. People will disagree about what to do next. They can still start from the same facts."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/hand.jpg",
+   "move": "in",
+   "vo": "Black and White Americans were not born on opposite sides. People drew that line.",
+   "thumbnail": true,
+   "say": "Black and White Americans were not born on opposite sides. People drew that line."
+  },
+  {
+   "kind": "endcard",
+   "vo": "Which means people can decide what happens to it now.",
+   "headline": "Who Drew the Line?",
+   "tagline": "What line in your town began as a rule somebody wrote?",
+   "cta": "Part 8 of 8",
+   "say": "Which means people can decide what happens to it now."
+  }
+ ]
+}

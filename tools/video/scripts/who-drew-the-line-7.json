@@ -1,0 +1,98 @@
+{
+ "title": "Who Drew the Line? Part 7: What DNA Says",
+ "studioProjectId": "5df356e6-eab5-45df-97f4-95531c068387",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: National Human Genome Research Institute, “Race.”",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/kit.jpg",
+   "move": "still",
+   "vo": "You mail in a tube and get back a map. Some of this region, some of that. So isn't race in our genes after all?",
+   "thumbnail": true,
+   "say": "You mail in a tube and get back a map. Some of this region, some of that. So isn't race in our genes after all?"
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/paths.jpg",
+   "move": "still",
+   "vo": "Four words get mixed up here. Ancestry is where your forebears came from. It is real, and DNA carries traces of it.",
+   "say": "Four words get mixed up here. Ancestry is where your forebears came from. It is real, and DNA carries traces of it."
+  },
+  {
+   "kind": "title",
+   "vo": "Ethnicity is culture. Language, traditions, community.",
+   "eyebrow": "Word two",
+   "headline": "Ethnicity",
+   "sub": "Language. Traditions. Community.",
+   "say": "Ethnicity is culture. Language, traditions, community."
+  },
+  {
+   "kind": "title",
+   "vo": "Nationality is the country you belong to.",
+   "eyebrow": "Word three",
+   "headline": "Nationality",
+   "sub": "The country you belong to",
+   "say": "Nationality is the country you belong to."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/box.jpg",
+   "move": "in",
+   "vo": "Race is the box a society puts you in, usually based on looks and ancestry. That box has changed with the law, as we've seen.",
+   "say": "Race is the box a society puts you in, usually based on looks and ancestry. That box has changed with the law, as we've seen."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/dots.jpg",
+   "move": "in",
+   "vo": "What do geneticists find? More variation inside each racial group than between the groups. Traits shift gradually across the map, with no clean borders.",
+   "say": "What do geneticists find? More variation inside each racial group than between the groups. Traits shift gradually across the map, with no clean borders."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/dna.jpg",
+   "move": "still",
+   "vo": "There is no gene that makes a person Black, and none that makes a person White.",
+   "say": "There is no gene that makes a person Black, and none that makes a person White."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/shadow.jpg",
+   "move": "in",
+   "vo": "Saying race isn't biology does not mean it isn't real in people's lives. Money isn't biology either.",
+   "say": "Saying race isn't biology does not mean it isn't real in people's lives. Money isn't biology either."
+  },
+  {
+   "kind": "endcard",
+   "vo": "In our last part: what the line left behind.",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: What We Inherited",
+   "cta": "Part 7 of 8",
+   "say": "In our last part: what the line left behind."
+  }
+ ]
+}
