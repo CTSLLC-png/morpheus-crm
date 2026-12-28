@@ -1,0 +1,102 @@
+{
+ "title": "Who Drew the Line? Part 4: The One-Drop Math",
+ "studioProjectId": "c0ed047a-7ff3-40e5-9a61-f78296937916",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: Encyclopedia Virginia, “Racial Integrity Laws (1924–1930).”",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/tree.jpg",
+   "move": "in",
+   "vo": "One great-great-grandparent out of sixteen. Would that make you Black? In Virginia, it depended on the year you asked.",
+   "thumbnail": true,
+   "say": "One great-great-grandparent out of sixteen. Would that make you Black? In Virginia, it depended on the year you asked."
+  },
+  {
+   "kind": "stat",
+   "vo": "In 1785, Virginia law drew its line at one-fourth African ancestry. One grandparent.",
+   "eyebrow": "Virginia · 1785",
+   "value": "1/4",
+   "label": "African ancestry",
+   "note": "One grandparent",
+   "say": "In seventeen eighty-five, Virginia law drew its line at one-fourth African ancestry. One grandparent."
+  },
+  {
+   "kind": "stat",
+   "vo": "In 1910, the line moved to one-sixteenth. People could be reclassified by a vote in Richmond. Their ancestors hadn't changed. The law had.",
+   "eyebrow": "Virginia · 1910",
+   "value": "1/16",
+   "label": "African ancestry",
+   "note": "One great-great-grandparent",
+   "say": "In nineteen ten, the line moved to one-sixteenth. People could be reclassified by a vote in Richmond. Their ancestors hadn't changed. The law had."
+  },
+  {
+   "kind": "quote",
+   "vo": "In 1924, the Racial Integrity Act said a White person could have no trace of any other ancestry.",
+   "quote": "no trace whatsoever",
+   "by": "Racial Integrity Act, 1924",
+   "say": "In nineteen twenty-four, the Racial Integrity Act said a White person could have no trace of any other ancestry."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/frame.jpg",
+   "move": "still",
+   "vo": "Well, almost none. Elite families proudly claimed descent from Pocahontas. So lawmakers wrote in an exception for them.",
+   "say": "Well, almost none. Elite families proudly claimed descent from Pocahontas. So lawmakers wrote in an exception for them."
+  },
+  {
+   "kind": "stat",
+   "vo": "By 1930, any African ancestry at all made you “colored” in Virginia. That is the one-drop rule, written into law.",
+   "eyebrow": "Virginia · 1930",
+   "value": "Any",
+   "label": "trace of African ancestry",
+   "note": "The one-drop rule, in law",
+   "say": "By nineteen thirty, any African ancestry at all made you “colored” in Virginia. That is the one-drop rule, written into law."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/drop.jpg",
+   "move": "in",
+   "vo": "And it ran one way. A trace of African ancestry could make you Black. A great deal of European ancestry did not make you White.",
+   "say": "And it ran one way. A trace of African ancestry could make you Black. A great deal of European ancestry did not make you White."
+  },
+  {
+   "kind": "title",
+   "vo": "So it was never only about skin. Someone could look White and be Black by law. The line guarded ancestry, status, and privilege.",
+   "headline": "Never only about skin",
+   "sub": "Ancestry. Status. Privilege.",
+   "say": "So it was never only about skin. Someone could look White and be Black by law. The line guarded ancestry, status, and privilege."
+  },
+  {
+   "kind": "endcard",
+   "vo": "So who draws it today?",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: Who Checks the Box Today?",
+   "cta": "Part 4 of 8",
+   "say": "So who draws it today?"
+  }
+ ]
+}

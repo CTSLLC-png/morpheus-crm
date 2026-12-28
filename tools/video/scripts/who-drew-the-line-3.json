@@ -1,0 +1,120 @@
+{
+ "title": "Who Drew the Line? Part 3: Jamestown Burns",
+ "studioProjectId": "2380bfbe-ee8f-406b-aa9a-30e84d4a057c",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: Facing History; Encyclopedia Virginia (acts of 1691 and 1705); Kathleen Brown, Commonplace.",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/fire.jpg",
+   "move": "in",
+   "vo": "September 1676. Jamestown, the capital of Virginia, is on fire.",
+   "thumbnail": true,
+   "say": "September sixteen seventy-six. Jamestown, the capital of Virginia, is on fire."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/crowd.jpg",
+   "move": "in",
+   "vo": "Among the rebels are White servants, Black servants, and enslaved Black men, fighting on the same side. Many had been promised freedom.",
+   "say": "Among the rebels are White servants, Black servants, and enslaved Black men, fighting on the same side. Many had been promised freedom."
+  },
+  {
+   "kind": "title",
+   "vo": "But this is no simple story of unity. Their leader, Nathaniel Bacon, was a wealthy landowner. He was angry that the governor would not back a wider war on Native people, and his men attacked Native communities.",
+   "eyebrow": "The other half of the story",
+   "headline": "Not a simple story of unity",
+   "sub": "Bacon’s men also attacked Native communities",
+   "say": "But this is no simple story of unity. Their leader, Nathaniel Bacon, was a wealthy landowner. He was angry that the governor would not back a wider war on Native people, and his men attacked Native communities."
+  },
+  {
+   "kind": "card",
+   "vo": "Within weeks, Bacon died of fever, and the rebellion collapsed.",
+   "eyebrow": "October 1676",
+   "headline": "The rebellion falls apart",
+   "say": "Within weeks, Bacon died of fever, and the rebellion collapsed."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/white.jpg",
+   "move": "in",
+   "vo": "In the years that followed, Virginia's laws drew the racial line harder. A 1691 act holds the first documented use of the word “white” in England's colonies.",
+   "say": "In the years that followed, Virginia's laws drew the racial line harder. A sixteen ninety-one act holds the first documented use of the word “white” in England's colonies."
+  },
+  {
+   "kind": "compare",
+   "vo": "By 1705, a master needed a court order to whip a White Christian servant naked. The same act seized the livestock of enslaved people, and sold it.",
+   "eyebrow": "Virginia · 1705",
+   "left": {
+    "label": "White Christian servants",
+    "items": [
+     "Protected by court order"
+    ]
+   },
+   "right": {
+    "label": "Enslaved people",
+    "items": [
+     "Livestock seized and sold"
+    ]
+   },
+   "say": "By seventeen oh five, a master needed a court order to whip a White Christian servant naked. The same act seized the livestock of enslaved people, and sold it."
+  },
+  {
+   "kind": "compare",
+   "vo": "Did the rebellion cause this? Many historians call it a turning point. Others note that slavery was already hereditary by 1662, and that fewer English servants were coming, so planters were already turning to enslaved Africans.",
+   "eyebrow": "What historians debate",
+   "left": {
+    "label": "A turning point",
+    "items": [
+     "Lawmakers feared another alliance"
+    ]
+   },
+   "right": {
+    "label": "Already under way",
+    "items": [
+     "Slavery hereditary by 1662",
+     "Fewer English servants arriving"
+    ]
+   },
+   "say": "Did the rebellion cause this? Many historians call it a turning point. Others note that slavery was already hereditary by sixteen sixty-two, and that fewer English servants were coming, so planters were already turning to enslaved Africans."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/field.jpg",
+   "move": "in",
+   "vo": "Either way, the result was the same. A poor White man could still be poor, but the law now gave him something his Black neighbor was denied.",
+   "say": "Either way, the result was the same. A poor White man could still be poor, but the law now gave him something his Black neighbor was denied."
+  },
+  {
+   "kind": "endcard",
+   "vo": "Next: who counted as which?",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: The One-Drop Math",
+   "cta": "Part 3 of 8",
+   "say": "Next: who counted as which?"
+  }
+ ]
+}
