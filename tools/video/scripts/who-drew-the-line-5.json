@@ -1,0 +1,113 @@
+{
+ "title": "Who Drew the Line? Part 5: Who Checks the Box Today?",
+ "studioProjectId": "ff0500b4-4376-4f2f-9df8-3df3793b4717",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: Federal Register, March 29, 2024 (SPD 15); OMB; Congressional Research Service, September 2026. Status as of December 2026.",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/form.jpg",
+   "move": "in",
+   "vo": "You have seen this question on a job application, at a clinic, on the census. Who decides what the choices are?",
+   "thumbnail": true,
+   "say": "You have seen this question on a job application, at a clinic, on the census. Who decides what the choices are?"
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/omb.jpg",
+   "move": "in",
+   "vo": "The list comes from the White House budget office. It sets the race and ethnicity categories federal agencies use.",
+   "say": "The list comes from the White House budget office. It sets the race and ethnicity categories federal agencies use."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/seven.jpg",
+   "move": "still",
+   "vo": "Its 2024 standard has seven. American Indian or Alaska Native. Asian. Black or African American. Hispanic or Latino. Middle Eastern or North African. Native Hawaiian or Pacific Islander. And White.",
+   "say": "Its twenty twenty-four standard has seven. American Indian or Alaska Native. Asian. Black or African American. Hispanic or Latino. Middle Eastern or North African. Native Hawaiian or Pacific Islander. And White."
+  },
+  {
+   "kind": "compare",
+   "vo": "One of those is new. Before 2024, people with Middle Eastern or North African roots were counted as White. The people stayed the same. The box moved.",
+   "eyebrow": "The box that moved",
+   "left": {
+    "label": "Before",
+    "items": [
+     "Middle Eastern or North African",
+     "counted as White"
+    ]
+   },
+   "right": {
+    "label": "2024 standard",
+    "items": [
+     "Middle Eastern or North African",
+     "a category of its own"
+    ]
+   },
+   "say": "One of those is new. Before twenty twenty-four, people with Middle Eastern or North African roots were counted as White. The people stayed the same. The box moved."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/checked.jpg",
+   "move": "in",
+   "vo": "You can choose more than one. And you do the choosing. The standard sets no DNA percentage.",
+   "say": "You can choose more than one. And you do the choosing. The standard sets no DNA percentage."
+  },
+  {
+   "kind": "quote",
+   "vo": "The government says so itself. It calls these categories social and political, with no attempt to define race by biology.",
+   "quote": "socio-political constructs",
+   "by": "Federal standard, 2024",
+   "say": "The government says so itself. It calls these categories social and political, with no attempt to define race by biology."
+  },
+  {
+   "kind": "steps",
+   "vo": "And the list is still in motion. In 2026, the Census Bureau proposed taking race questions off the main census form. Meanwhile, agencies have until 2029 to adopt the new list.",
+   "eyebrow": "Still changing",
+   "steps": [
+    "2024: new standard issued",
+    "2026: census proposal",
+    "2029: agency deadline"
+   ],
+   "say": "And the list is still in motion. In twenty twenty-six, the Census Bureau proposed taking race questions off the main census form. Meanwhile, agencies have until twenty twenty-nine to adopt the new list."
+  },
+  {
+   "kind": "title",
+   "vo": "Counting people by race can help expose unfair treatment. It can also keep the old lines in view. Americans disagree about that balance.",
+   "eyebrow": "An open debate",
+   "headline": "Why count at all?",
+   "say": "Counting people by race can help expose unfair treatment. It can also keep the old lines in view. Americans disagree about that balance."
+  },
+  {
+   "kind": "endcard",
+   "vo": "But the effects of the old lines can be measured.",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: Different Starting Lines",
+   "cta": "Part 5 of 8",
+   "say": "But the effects of the old lines can be measured."
+  }
+ ]
+}

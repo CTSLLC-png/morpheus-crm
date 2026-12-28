@@ -1,0 +1,96 @@
+{
+ "title": "Who Drew the Line? Part 6: Different Starting Lines",
+ "studioProjectId": "c8482d47-20f2-49ba-aaee-479ecc6c9b7f",
+ "voice": "en-us-ryan-medium",
+ "lengthScale": 1.08,
+ "fps": 30,
+ "brand": {
+  "name": "Who Drew the Line?",
+  "mark": "none",
+  "colors": {
+   "primary": "#1B2A3D",
+   "primary2": "#2E4057",
+   "accent": "#B8402A",
+   "accentSoft": "#F2D9B8",
+   "background": "#F4EEE0",
+   "ink": "#151C26",
+   "muted": "#5A6170",
+   "line": "#DCD2BC"
+  }
+ },
+ "outputs": [
+  {
+   "name": "16x9",
+   "width": 1920,
+   "height": 1080
+  }
+ ],
+ "disclaimer": "Sources: Federal Reserve, 2025 Survey of Consumer Finances, as reported by The Emancipator, October 19, 2026.",
+ "scenes": [
+  {
+   "kind": "story",
+   "image": "assets/line/track.jpg",
+   "move": "in",
+   "vo": "Picture a race where one runner starts far behind. Then the rules become fair. Does the gap close by itself?",
+   "thumbnail": true,
+   "say": "Picture a race where one runner starts far behind. Then the rules become fair. Does the gap close by itself?"
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/labor.jpg",
+   "move": "in",
+   "vo": "Start with work. Slavery meant generations of labor with no wages, and nothing to leave your children. Afterward, many trades and jobs stayed closed to Black workers.",
+   "say": "Start with work. Slavery meant generations of labor with no wages, and nothing to leave your children. Afterward, many trades and jobs stayed closed to Black workers."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/redline.jpg",
+   "move": "still",
+   "vo": "Then housing. Redlining and restrictive covenants kept many Black families from the loans and neighborhoods where home values grew.",
+   "say": "Then housing. Redlining and restrictive covenants kept many Black families from the loans and neighborhoods where home values grew."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/school.jpg",
+   "move": "in",
+   "vo": "School. Segregated classrooms, often with far less money.",
+   "say": "School. Segregated classrooms, often with far less money."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/ballot.jpg",
+   "move": "in",
+   "vo": "The vote. Poll taxes, literacy tests, and threats kept Black citizens from changing the rules.",
+   "say": "The vote. Poll taxes, literacy tests, and threats kept Black citizens from changing the rules."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/bars.jpg",
+   "move": "still",
+   "vo": "Now look at 2025. The typical White family had about 332 thousand dollars in wealth. The typical Black family had about 37 thousand. Roughly nine to one.",
+   "say": "Now look at twenty twenty-five. The typical White family had about 332 thousand dollars in wealth. The typical Black family had about 37 thousand. Roughly nine to one."
+  },
+  {
+   "kind": "title",
+   "vo": "That gap has more than one cause, and economists weigh them differently. But wealth is handed down, and so is being locked out of it.",
+   "headline": "More than one cause",
+   "sub": "But wealth is handed down",
+   "say": "That gap has more than one cause, and economists weigh them differently. But wealth is handed down, and so is being locked out of it."
+  },
+  {
+   "kind": "story",
+   "image": "assets/line/track2.jpg",
+   "move": "out",
+   "vo": "None of this made every White family rich, or stopped every Black family from rising. It means they didn't start from the same place.",
+   "say": "None of this made every White family rich, or stopped every Black family from rising. It means they didn't start from the same place."
+  },
+  {
+   "kind": "endcard",
+   "vo": "So was there ever a biological reason?",
+   "headline": "Who Drew the Line?",
+   "tagline": "Next: What DNA Says",
+   "cta": "Part 6 of 8",
+   "say": "So was there ever a biological reason?"
+  }
+ ]
+}
