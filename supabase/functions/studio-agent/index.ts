@@ -9,6 +9,8 @@
 //   register     → add vault rows (studio_asset) for files already uploaded
 //   claim_job    → take the oldest queued render job (studio_render_job)
 //   finish_job   → mark a running render job done or failed
+//   count_image_jobs, claim_image_job, finish_image_job → the same for
+//                  Generate image (studio_image_job, sql/0026)
 //
 // Auth: x-studio-key header, compared (by SHA-256, constant time) with the
 // STUDIO_AGENT_KEY function secret. The service-role key never leaves
@@ -165,5 +167,39 @@ Deno.serve(async (req) => {
     return json({ ok: true, job_id: data?.id ?? body.job_id, status: data?.status });
   }
 
-  return json({ error: "action must be ping | sign_upload | register | claim_job | finish_job" }, 400);
+  if (body.action === "count_image_jobs") {
+    const { count, error } = await sb.from("studio_image_job").select("id", { count: "exact", head: true }).eq("status", "queued");
+    if (error) return json({ error: error.message }, 500);
+    return json({ ok: true, waiting: count ?? 0 });
+  }
+
+  if (body.action === "claim_image_job") {
+    let runUrl: string | null = null;
+    if (body.run_url != null && body.run_url !== "") {
+      if (typeof body.run_url !== "string" || body.run_url.length > 300 || !RUN_URL.test(body.run_url)) {
+        return json({ error: "run_url must be a https://github.com/ link" }, 400);
+      }
+      runUrl = body.run_url;
+    }
+    const { data, error } = await sb.rpc("studio_claim_image_job", { p_run_url: runUrl });
+    if (error) return json({ error: error.message }, 500);
+    const j = Array.isArray(data) ? data[0] : null;
+    return json({ ok: true, job: j ? { id: j.id, name: j.name, prompt: j.prompt, aspect: j.aspect, seed: j.seed, project_id: j.project_id } : null });
+  }
+
+  if (body.action === "finish_image_job") {
+    if (typeof body.job_id !== "string" || !UUID.test(body.job_id)) return json({ error: "job_id must be a uuid" }, 400);
+    if (typeof body.ok !== "boolean") return json({ error: "ok must be true or false" }, 400);
+    const seed = body.seed ?? null;
+    if (seed !== null && !(Number.isInteger(seed) && (seed as number) >= 0 && (seed as number) <= 2147483647)) {
+      return json({ error: "seed must be a whole number from 0 to 2147483647" }, 400);
+    }
+    const { data, error } = await sb.rpc("studio_finish_image_job", {
+      p_id: body.job_id, p_ok: body.ok, p_seed: seed, p_error: clip(body.error, 2000) || null,
+    });
+    if (error) return json({ error: error.message }, error.code === "P0002" ? 409 : 500);
+    return json({ ok: true, job_id: data?.id ?? body.job_id, status: data?.status });
+  }
+
+  return json({ error: "action must be ping | sign_upload | register | claim_job | finish_job | count_image_jobs | claim_image_job | finish_image_job" }, 400);
 });

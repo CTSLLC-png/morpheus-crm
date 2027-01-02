@@ -29,6 +29,16 @@ Rules the database enforces (`sql/0022_creator_studio_render_queue.sql`):
 
 The scheduled check runs only from `main`, so the queue starts working once this change is merged and `sql/0022_creator_studio_render_queue.sql` has been applied in Supabase.
 
+## Generate image: pictures from inside Nguzo
+
+1. **Nguzo → Creator Studio → Generate image**: describe the picture, name it, pick a shape and press **Generate image**.
+2. The **Creator Studio image** workflow checks the queue twice an hour (GitHub may run it later than that). It makes each picture with FLUX.1-schnell (Apache 2.0) through stable-diffusion.cpp, files it in the vault tagged `ai-generated`, and records the seed.
+3. To work the queue right away, run the workflow by hand from **Actions**.
+
+Prompts live in `studio_image_job` and the vault only. The worker never prints them, because run logs on a public repository are public. Access rules match the render queue (`sql/0026_creator_studio_image_queue.sql`).
+
+To switch it on, in this order: apply `sql/0026` in Supabase, deploy the updated `studio-agent` function, merge to `main`.
+
 ## One-time setup
 
 The workflow files results through the `studio-agent` edge function, which checks a shared key. The key is entered by a person in two places and never appears in code, chat or logs.
@@ -46,7 +56,7 @@ To rotate the key, replace it in both places. To shut the door, delete the Supab
 | Upload files under `renders/` in `studio-assets` | Read, replace or delete anything outside `renders/` |
 | List those files in the asset vault | Read any table, or change projects, tasks or users |
 | Attach them to an existing project | Create or delete projects |
-| Claim the next queued render job and mark it done or failed | Queue, edit or cancel jobs, or change a finished job |
+| Claim the next queued render or image job (including its prompt) and mark it done or failed | Queue, edit or cancel jobs, or change a finished job |
 
 The service-role key stays inside Supabase. The function sends no CORS headers, so a web page cannot call it.
 

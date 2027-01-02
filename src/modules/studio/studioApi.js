@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase.js'
 import { withTenant, scoped, tenantFolder } from '../../lib/activeTenant.js'
 import { productionPlan, productionBrief } from '../growth/legacyPlaybook.js'
 import { cleanScriptName, renderJobError } from './renderQueue.js'
+import { imageJobError } from './imageQueue.js'
 
 export const BUCKET = 'studio-assets'
 
@@ -148,3 +149,23 @@ export async function requestRender({ script, projectId = null, note = '' }) {
 
 export const cancelRenderJob = id =>
   supabase.from('studio_render_job').update({ status: 'cancelled' }).eq('id', id).eq('status', 'queued').then(must)
+
+// ── Image queue (studio_image_job, sql/0026) ────────────────────────────────
+// Staff describe a picture; the cloud image worker makes it with an in-house
+// model and files it in the vault.
+
+export { ASPECTS, ASPECT_LABELS, MAX_PROMPT, imageRequest } from './imageQueue.js'
+
+export async function listImageJobs() {
+  const { data, error } = await scoped(supabase.from('studio_image_job').select('*')).order('requested_at', { ascending: false }).limit(100)
+  if (error) throw new Error(imageJobError(error))
+  return data
+}
+
+export async function requestImage(row) {
+  const { error } = await supabase.from('studio_image_job').insert(withTenant(row))
+  if (error) throw new Error(imageJobError(error))
+}
+
+export const cancelImageJob = id =>
+  supabase.from('studio_image_job').update({ status: 'cancelled' }).eq('id', id).eq('status', 'queued').then(must)

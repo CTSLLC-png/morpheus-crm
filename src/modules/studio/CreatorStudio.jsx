@@ -13,9 +13,10 @@ import {
   listProjects, listTasks, listAssets, createProject, updateProject, createTasks, updateTask,
   createAssets, updateAsset, setFinalMedia, uploadAssetFile, signedUrls, parseBulkAssets, guessKind,
   KNOWN_SCRIPTS, cleanScriptName, jobTiming, listRenderJobs, requestRender, cancelRenderJob,
+  ASPECTS, ASPECT_LABELS, MAX_PROMPT, imageRequest, listImageJobs, requestImage, cancelImageJob,
 } from './studioApi.js'
 
-const TABS = [['overview', 'Overview'], ['projects', 'Projects'], ['vault', 'Asset vault'], ['queue', 'Production queue'], ['renders', 'Render queue']]
+const TABS = [['overview', 'Overview'], ['projects', 'Projects'], ['vault', 'Asset vault'], ['queue', 'Production queue'], ['images', 'Generate image'], ['renders', 'Render queue']]
 const PRIORITY_TONE = { critical: 'bad', high: 'warn', normal: 'info', low: 'neutral' }
 const STAGE_TONE = { delivered: 'good', 'final-cut': 'good', 'on-hold': 'neutral' }
 const label = s => s.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase())
@@ -64,6 +65,7 @@ export default function CreatorStudio() {
         {tab === 'projects' && <Projects {...data} openId={openId} onOpen={openProject} reload={load} />}
         {tab === 'vault'    && <Vault {...data} reload={load} />}
         {tab === 'queue'    && <Queue {...data} onOpen={openProject} reload={load} />}
+        {tab === 'images'   && <Images projects={data.projects} onOpen={openProject} reload={load} />}
         {tab === 'renders'  && <Renders projects={data.projects} onOpen={openProject} />}
       </DataState>
     </div>
@@ -384,6 +386,99 @@ function Renders({ projects, onOpen }) {
                 {j.status === 'failed' && j.error && <div style={{ fontSize:'12px', color:'#993C1D', marginTop:'3px' }}>{j.error}</div>}
               </div>
               {j.run_url && <a href={j.run_url} target="_blank" rel="noreferrer" style={{ fontSize:'12px' }}>Run log ↗</a>}
+              {j.status === 'queued' && <button style={f.btn} onClick={() => cancel(j.id)}>Cancel</button>}
+              <Pill tone={JOB_TONE[j.status]}>{label(j.status)}</Pill>
+            </div>
+          ))}
+        </DataState>
+      </div>
+    </div>
+  )
+}
+
+// ── Generate image ──────────────────────────────────────────────────────────
+// Staff describe a picture; the cloud image worker makes it with an in-house
+// open model and files it in the Asset vault. Nothing here calls a paid service.
+function Images({ projects, onOpen, reload }) {
+  const blank = { name: '', prompt: '', aspect: '9:16', seed: '', projectId: '' }
+  const [v, setV] = useState(blank)
+  const [jobs, setJobs] = useState({ loading: true, error: null, rows: [] })
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState(null)
+  const byId = Object.fromEntries(projects.map(p => [p.id, p]))
+  const set = k => e => setV(x => ({ ...x, [k]: e.target.value }))
+
+  const load = useCallback(async () => {
+    try { setJobs({ loading: false, error: null, rows: await listImageJobs() }) }
+    catch (error) { setJobs(j => ({ ...j, loading: false, error })) }
+  }, [])
+  useEffect(() => { load() }, [load])
+  const open = jobs.rows.some(j => ['queued', 'running'].includes(j.status))
+  useEffect(() => {
+    if (!open) return undefined
+    const t = setInterval(load, 60000)
+    return () => clearInterval(t)
+  }, [open, load])
+
+  async function queue() {
+    const { row, problem } = imageRequest(v)
+    if (problem) { setMsg({ ok: false, text: problem }); return }
+    setBusy(true); setMsg(null)
+    try {
+      await requestImage(row)
+      setV(x => ({ ...blank, aspect: x.aspect, projectId: x.projectId }))
+      setMsg({ ok: true, text: 'Queued. The finished picture will appear in the Asset vault.' })
+      await load()
+    } catch (e) { setMsg({ ok: false, text: e.message }) } finally { setBusy(false) }
+  }
+  async function cancel(id) {
+    setMsg(null)
+    try { await cancelImageJob(id); await load() } catch (e) { setMsg({ ok: false, text: e.message }) }
+  }
+
+  return (
+    <div style={{ display:'grid', gap:'12px' }}>
+      <div style={{ ...styles.card, padding:'16px', display:'grid', gap:'12px' }}>
+        <div style={styles.title}>Generate an image</div>
+        <div style={styles.sub}>Describe a character, set or prop. The in-house model makes it and files it in your private Asset vault. No paid service is used. Describe original characters, not real people or characters owned by others.</div>
+        <Field label="Describe the picture">
+          <textarea style={{ ...f.input, minHeight:'120px' }} maxLength={MAX_PROMPT} value={v.prompt} onChange={set('prompt')} />
+        </Field>
+        <div style={f.grid}>
+          <Field label="Name in the vault"><input style={f.input} maxLength={120} value={v.name} onChange={set('name')} /></Field>
+          <Field label="Shape"><Select value={v.aspect} onChange={set('aspect')} options={ASPECTS} labels={ASPECT_LABELS} /></Field>
+          <Field label="Project (optional)">
+            <Select value={v.projectId} onChange={set('projectId')} options={['', ...projects.map(p => p.id)]}
+              labels={{ '': '— Vault only —', ...Object.fromEntries(projects.map(p => [p.id, p.title])) }} />
+          </Field>
+          <Field label="Seed (optional)"><input style={f.input} inputMode="numeric" value={v.seed} onChange={set('seed')} placeholder="Reuse a number to repeat a picture" /></Field>
+        </div>
+        {msg && <div style={msg.ok ? styles.notice : styles.error} role="status">{msg.text}</div>}
+        <div><button style={f.primary} disabled={busy || !v.prompt.trim() || !v.name.trim()} onClick={queue}>{busy ? 'Queueing…' : 'Generate image'}</button></div>
+      </div>
+
+      <div style={{ ...styles.card, padding:'16px' }}>
+        <div style={{ display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+          <div style={styles.title}>Recent images</div>
+          <button style={f.btn} onClick={() => { load(); reload() }}>Refresh</button>
+        </div>
+        <DataState loading={jobs.loading} error={jobs.error} rows={[1]}>
+          {jobs.rows.length === 0 && <div style={{ ...styles.sub, marginTop:'10px' }}>No images yet.</div>}
+          {jobs.rows.map(j => (
+            <div key={j.id} style={{ display:'flex', gap:'10px', alignItems:'center', borderTop:'1px solid #F0F4F8', padding:'10px 0', flexWrap:'wrap' }}>
+              <div style={{ flex:'1 1 240px', minWidth:0 }}>
+                <div style={{ fontSize:'13px', fontWeight:500, color:'#0D1B2A' }}>{j.name}</div>
+                <div style={styles.sub}>
+                  {j.project_id && byId[j.project_id]
+                    ? <button onClick={() => onOpen(j.project_id)} style={{ background:'none', border:'none', padding:0, color:'#0C447C', cursor:'pointer', fontSize:'12px' }}>{byId[j.project_id].title}</button>
+                    : 'Vault only'}
+                  {` · ${ASPECT_LABELS[j.aspect]} · ${new Date(j.requested_at).toLocaleString()}`}
+                  {jobTiming(j) ? ` · ${jobTiming(j)}` : ''}
+                  {j.seed != null ? ` · seed ${j.seed}` : ''}
+                </div>
+                {j.status === 'failed' && j.error && <div style={{ fontSize:'12px', color:'#993C1D', marginTop:'3px' }}>{j.error}</div>}
+              </div>
+              <button style={f.btn} onClick={() => setV({ name: j.name, prompt: j.prompt, aspect: j.aspect, seed: j.seed ?? '', projectId: j.project_id ?? '' })}>Reuse</button>
               {j.status === 'queued' && <button style={f.btn} onClick={() => cancel(j.id)}>Cancel</button>}
               <Pill tone={JOB_TONE[j.status]}>{label(j.status)}</Pill>
             </div>
