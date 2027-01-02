@@ -1,0 +1,79 @@
+name: Creator Studio image
+# In-house image step for Creator Studio. Makes queued pictures with FLUX.1-schnell
+# (Apache 2.0) on a GitHub runner and files them in the private asset vault.
+# No paid service is called.
+#
+#   schedule           → works the picture queue (an empty queue costs one short step)
+#   workflow_dispatch  → the same, now; or the self-test
+#   push to test/creator-studio-image* → self-test only: one fixed, generic picture
+#
+# PRIVACY: run logs and run artifacts on this public repository are public. Only the
+# generic self-test picture is ever attached to a run. Queued prompts and pictures
+# go between Supabase and the runner and are never printed (tools/image/worker.mjs).
+on:
+  schedule:
+    - cron: '15,45 * * * *'
+  push:
+    branches: ['test/creator-studio-image*']
+    paths: ['tools/image/**', '.github/workflows/studio-image.yml']
+  workflow_dispatch:
+    inputs:
+      selftest:
+        description: 'Only make the generic test picture (leaves the queue alone)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: studio-image-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    defaults:
+      run:
+        working-directory: tools/image
+    env:
+      SELFTEST: ${{ github.event_name == 'push' || inputs.selftest == true }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Tests
+        run: node --test worker.test.mjs
+      - name: Is anything waiting?
+        id: queue
+        if: env.SELFTEST != 'true'
+        env:
+          STUDIO_AGENT_KEY: ${{ secrets.STUDIO_AGENT_KEY }}
+        run: |
+          if [ -z "$STUDIO_AGENT_KEY" ]; then echo "STUDIO_AGENT_KEY is not set, so the picture queue is off."; exit 0; fi
+          node worker.mjs waiting
+      - name: Restore engine
+        if: env.SELFTEST == 'true' || steps.queue.outputs.waiting > 0
+        uses: actions/cache@v4
+        with:
+          path: tools/image/bin
+          key: studio-image-engine-${{ runner.os }}-${{ hashFiles('tools/image/setup.sh') }}
+      - name: Prepare engine and model
+        if: env.SELFTEST == 'true' || steps.queue.outputs.waiting > 0
+        run: |
+          nproc; free -g | head -2; df -h . | tail -1
+          time ./setup.sh
+      - name: Self-test
+        if: env.SELFTEST == 'true'
+        run: node selftest.mjs 9:16
+      - name: Keep the self-test picture
+        if: env.SELFTEST == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: image-selftest-${{ github.run_id }}
+          path: tools/image/selftest.png
+          retention-days: 3
+      - name: Make the queued pictures
+        if: env.SELFTEST != 'true' && steps.queue.outputs.waiting > 0
+        env:
+          STUDIO_AGENT_KEY: ${{ secrets.STUDIO_AGENT_KEY }}
+        run: node worker.mjs run
